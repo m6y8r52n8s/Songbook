@@ -1,5 +1,5 @@
 /* Offline-Speicher fürs Songbook. Version ändert sich automatisch mit jedem Update. */
-const V = 'songbook-b63143d6bc';
+const V = 'songbook-2364e701e9';
 const FILES = ["./", "index.html", "supabase.js", "qrcode.js", "cloud.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "atkinson-hyperlegible-latin-400-italic.woff2", "atkinson-hyperlegible-latin-400-normal.woff2", "atkinson-hyperlegible-latin-700-italic.woff2", "atkinson-hyperlegible-latin-700-normal.woff2", "courier-prime-latin-400-italic.woff2", "courier-prime-latin-400-normal.woff2", "courier-prime-latin-700-italic.woff2", "courier-prime-latin-700-normal.woff2"];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));

@@ -560,6 +560,77 @@ body.guest #pick{pointer-events:none}
     setInterval(() => refresh(), 8e3);
     document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && refresh());
   }
+  let tagDlg;
+  function editTags(song) {
+    if (!tagDlg) tagDlg = dialog("tagdlg", "Kategorien ändern");
+    const L = APP().labels, x = tagDlg.body;
+    x.replaceChildren();
+    const sel = { mood: new Set(song.mood || []), occ: new Set(song.occ || []), genre: song.genre || "", diff: song.diffManual ? String(song.diffManual) : "" };
+    const auto = APP().autoDiff(song.id);
+    const group = (title, key, opts, multi) => {
+      const fg = el("div", { className: "row" });
+      const draw = () => fg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", multi ? sel[key].has(b.dataset.v) : sel[key] === b.dataset.v));
+      for (const [v, l] of Object.entries(opts)) {
+        const b = el("button", { className: "chip", textContent: l });
+        b.dataset.v = v;
+        b.onclick = () => {
+          if (multi) sel[key].has(v) ? sel[key].delete(v) : sel[key].add(v);
+          else sel[key] = v;
+          draw();
+        };
+        fg.append(b);
+      }
+      draw();
+      x.append(el("h2", { textContent: title, style: "font-size:16px;margin-top:6px" }), fg);
+    };
+    x.append(el("p", { className: "hint", textContent: song.title }));
+    group("Stimmung", "mood", L.MOOD, true);
+    group("Anlass", "occ", L.OCC, true);
+    group("Genre", "genre", L.GENRE, false);
+    group("Schwierigkeit", "diff", Object.assign({ "": `automatisch (${L.DIFF[auto]})` }, L.DIFF), false);
+    const msg = el("p", { className: "hint", role: "status" });
+    const saveB = el("button", { className: "main", textContent: "Speichern" });
+    const cancel = el("button", { textContent: "Abbrechen" });
+    cancel.onclick = tagDlg.hide;
+    saveB.onclick = async () => {
+      const order = (o) => Object.keys(o);
+      const patch = {
+        mood: order(L.MOOD).filter((k) => sel.mood.has(k)),
+        occ: order(L.OCC).filter((k) => sel.occ.has(k)),
+        genre: sel.genre || song.genre,
+        diffManual: sel.diff ? +sel.diff : null,
+        diff: sel.diff ? +sel.diff : auto
+      };
+      if (!navigator.onLine) {
+        msg.textContent = "Zum Speichern wird Internet gebraucht.";
+        return;
+      }
+      saveB.disabled = true;
+      msg.textContent = "Wird gespeichert …";
+      try {
+        const { data: row, error: e1 } = await sb.from("sb_songs").select("data").eq("id", song.id).maybeSingle();
+        if (e1 || !row) throw e1 || new Error("missing");
+        const d = Object.assign({}, row.data, patch);
+        if (patch.diffManual === null) delete d.diffManual;
+        const { error: e2 } = await sb.from("sb_songs").update({ data: d }).eq("id", song.id);
+        if (e2) throw e2;
+        APP().updateSong(song.id, patch);
+        idb.set("songs", APP().songs.map((s) => {
+          const o = {};
+          for (const k in s) if (k[0] !== "_") o[k] = s[k];
+          return o;
+        }));
+        tagDlg.hide();
+        note("Gespeichert");
+      } catch (e) {
+        msg.textContent = "Speichern hat nicht geklappt. Bitte nochmal versuchen.";
+      } finally {
+        saveB.disabled = false;
+      }
+    };
+    x.append(el("div", { className: "row", style: "margin-top:8px" }, saveB, cancel), msg);
+    tagDlg.show();
+  }
   function logoutUI() {
     const box = $("ldlg") && $("ldlg").querySelector(".sheet");
     if (!box) return;
@@ -599,6 +670,8 @@ body.guest #pick{pointer-events:none}
         guestUI();
         return;
       }
+      window.SONGBOOK_HOOKS.editTags = editTags;
+      APP().render();
       memberUI();
       logoutUI();
       sync.pull();

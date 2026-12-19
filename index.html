@@ -27,7 +27,10 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 <body>
 
 <style>
-#fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;min-height:56px;min-width:56px;border-radius:28px;background:var(--on);color:var(--onink);border:0;font-weight:700;box-shadow:0 2px 10px #0004}
+#fabgrp{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center}
+#fab{min-height:56px;min-width:56px;border-radius:28px;background:var(--on);color:var(--onink);border:0;font-weight:700;box-shadow:0 2px 10px #0004;margin:0 8px}
+#fabgrp .fs{min-height:46px;min-width:46px;border-radius:23px;padding:0;font-size:22px;font-weight:700;background:var(--btn);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 8px #0003;display:flex;align-items:center;justify-content:center;line-height:1}
+#fabgrp .fs small{font-size:11px;font-weight:600;margin-left:1px}
 #view.pagefit{padding-bottom:14px}
 @media(max-width:600px){#bar button,#bar select{font-size:15px;padding:0 9px}#bar .sq{padding:0}}
 #bar{background:var(--bar);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -39,6 +42,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 #info{padding:6px 14px 0;color:var(--mute);font-size:14px;min-height:22px}
 #info b{color:var(--ink)}
 #info .tags{font-size:13px}#info a{color:inherit}
+#tagedit{margin:4px 0 0 4px;min-height:32px;font-size:13px;padding:0 10px}
 #info .warn{color:var(--accent)}
 #info details{margin-top:2px}#info summary{cursor:pointer;color:var(--accent)}#info ul{margin:4px 0 6px;padding-left:20px}
 .sq{width:44px;padding:0}
@@ -208,7 +212,11 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
     <p class="hint">Der Stand „letztes Backup“ wird auf diesem Gerät gespeichert.</p>
   </div>
 </div>
-<button id="fab" aria-label="Auto-Scroll starten oder anhalten">▶</button>
+<div id="fabgrp" role="group" aria-label="Auto-Scroll">
+  <button id="fslow" class="fs" aria-label="Langsamer scrollen">−</button>
+  <button id="fab" aria-label="Auto-Scroll starten oder anhalten">▶</button>
+  <button id="ffast" class="fs" aria-label="Schneller scrollen">+</button>
+</div>
 
 <script>if(!window.ResizeObserver||!String.prototype.matchAll||!Object.fromEntries||!Blob.prototype.arrayBuffer||!window.globalThis)document.write('<script src="legacy.js"><\/script>');</script>
 <script src="supabase.js"></script>
@@ -466,6 +474,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (T.nc) lines0 = lines0.map(stripCapo2).filter(Boolean).filter((L, i, A) => !(L.t === "empty" && i && A[i - 1].t === "empty"));
     const s = k || T.nc ? __spreadProps(__spreadValues({}, s0), { lines: k ? lines0.map((L) => trLine2(L, k)) : lines0 }) : s0;
     const dd = k ? diffOf2(s.lines) : { diff: s0.diff, barre: s0.barre, special: s0.special || [] };
+    if (s0.diffManual) dd.diff = s0.diffManual;
     const fav = inList("Favoriten", s0.id);
     $("fav").textContent = fav ? "★" : "☆";
     $("fav").setAttribute("aria-pressed", fav);
@@ -493,9 +502,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       lp >= 0 ? `Liste „${esc(S.list)}“ ${lp + 1} / ${ids.length}` : `${S.idx + 1} / ${SONGS.length}`
     ].filter(Boolean);
     const tags = [s.mood.map((m) => MOOD[m]).join(", "), s.occ.map((o) => OCC[o]).join(", "), GENRE[s.genre], yearTxt(s) ? "Erscheinungsjahr " + yearTxt(s) : "", LANG[s.lang], s.x ? "nicht jugendfrei" : ""].filter(Boolean);
-    let ih = bits.join(" · ") + `<div class="tags">${tags.join(" · ")}${s.src ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">Quelle</a>` : ""}${s.unsure ? ' · <span class="warn">Einordnung unsicher</span>' : ""}</div>`;
+    let ih = bits.join(" · ") + `<div class="tags">${tags.join(" · ")}${s.src ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">Quelle</a>` : ""}${s.unsure ? ' · <span class="warn">Einordnung unsicher</span>' : ""}${HK().editTags ? ' <button id="tagedit" class="chip">Kategorien ändern</button>' : ""}</div>`;
     if (s.issues.length) ih += `<details><summary>${s.issues.length} Hinweis${s.issues.length > 1 ? "e" : ""} zur Word-Datei</summary><ul>${s.issues.map((i) => `<li>${esc(i.m)}</li>`).join("")}</ul></details>`;
     $("info").innerHTML = ih;
+    if ($("tagedit")) $("tagedit").onclick = () => HK().editTags(s0);
     if ($("nocapo")) $("nocapo").onclick = () => {
       const o = __spreadValues({}, trOf(s0));
       o.nc = !o.nc;
@@ -669,6 +679,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     playing = false;
     $("play").textContent = "▶ Scroll";
     $("fab").textContent = "▶";
+  }, setSpeed2 = function(d) {
+    S.speed = Math.min(15, Math.max(1, S.speed + d));
+    save();
+    $("speedv").textContent = S.speed;
+    for (const id of ["fslow", "ffast"]) $(id).title = `Tempo ${S.speed}`;
+    $("fslow").setAttribute("aria-label", `Langsamer scrollen (Tempo ${S.speed})`);
+    $("ffast").setAttribute("aria-label", `Schneller scrollen (Tempo ${S.speed})`);
+    $("fslow").disabled = S.speed <= 1;
+    $("ffast").disabled = S.speed >= 15;
   }, prep2 = function(list) {
     for (const s of list) {
       s._t = N(s.title + " " + (s.mood || []).map((m) => MOOD[m]).join(" ") + " " + (s.occ || []).map((o) => OCC[o]).join(" ") + " " + (GENRE[s.genre] || ""));
@@ -679,7 +698,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     IX = {};
     SONGS.forEach((s, i) => IX[s.id] = i);
   };
-  var runHTML = runHTML2, charsHTML = charsHTML2, renderOrig = renderOrig2, fitOrig = fitOrig2, pairHTML = pairHTML2, renderFlow = renderFlow2, fitTabs = fitTabs2, shiftNote = shiftNote2, trLine = trLine2, stripCapo = stripCapo2, setTr = setTr2, parseChord = parseChord2, diffOf = diffOf2, toggleIn = toggleIn2, render = render2, drawFilters = drawFilters2, filtered = filtered2, drawList = drawList2, openPicker = openPicker2, closePicker = closePicker2, drawLRow = drawLRow2, renameList = renameList2, drawLDlg = drawLDlg2, addList = addList2, tick = tick2, runXml = runXml2, docXml = docXml2, bkChanges = bkChanges2, drawBk = drawBk2, start = start2, stop = stop2, prep = prep2;
+  var runHTML = runHTML2, charsHTML = charsHTML2, renderOrig = renderOrig2, fitOrig = fitOrig2, pairHTML = pairHTML2, renderFlow = renderFlow2, fitTabs = fitTabs2, shiftNote = shiftNote2, trLine = trLine2, stripCapo = stripCapo2, setTr = setTr2, parseChord = parseChord2, diffOf = diffOf2, toggleIn = toggleIn2, render = render2, drawFilters = drawFilters2, filtered = filtered2, drawList = drawList2, openPicker = openPicker2, closePicker = closePicker2, drawLRow = drawLRow2, renameList = renameList2, drawLDlg = drawLDlg2, addList = addList2, tick = tick2, runXml = runXml2, docXml = docXml2, bkChanges = bkChanges2, drawBk = drawBk2, start = start2, stop = stop2, setSpeed = setSpeed2, prep = prep2;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let SONGS = [];
@@ -1208,14 +1227,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
   };
   $("play").onclick = $("fab").onclick = () => playing ? stop2() : start2();
-  $("slower").onclick = () => {
-    S.speed = Math.max(1, S.speed - 1);
-    render2();
-  };
-  $("faster").onclick = () => {
-    S.speed = Math.min(15, S.speed + 1);
-    render2();
-  };
+  $("slower").onclick = $("fslow").onclick = () => setSpeed2(-1);
+  $("faster").onclick = $("ffast").onclick = () => setSpeed2(1);
   document.addEventListener("pointerdown", wake, { once: true });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && playing) wake();
@@ -1298,6 +1311,23 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     },
     render() {
       SONGS.length && render2();
+    },
+    labels: { MOOD, OCC, GENRE, DIFF },
+    autoDiff(id) {
+      const s = SONGS[IX[id]];
+      return s ? diffOf2(s.lines).diff : 1;
+    },
+    updateSong(id, patch) {
+      const s = SONGS[IX[id]];
+      if (!s) return;
+      for (const k in patch) {
+        if (patch[k] === null) delete s[k];
+        else s[k] = patch[k];
+      }
+      prep2(SONGS);
+      render2();
+      drawFilters2();
+      drawBk2();
     }
   };
   (async () => {
@@ -1336,6 +1366,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     S.idx = k >= 0 ? k : 0;
     render2();
     drawBk2();
+    setSpeed2(0);
     (_b = (_a = HK()).ready) == null ? void 0 : _b.call(_a);
   })();
 }
