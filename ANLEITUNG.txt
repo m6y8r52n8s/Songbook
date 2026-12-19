@@ -1,9 +1,0 @@
-Songbook – Dateien für songbook.de-lange.de (GitHub Pages)
-
-Alle Dateien liegen in EINEM Ordner, ohne Unterordner.
-Hochladen: Repository → "Add file" → "Upload files" → alle Dateien außer dieser ANLEITUNG.txt
-hineinziehen → "Commit changes". Gleichnamige Dateien werden dabei ersetzt.
-
-Strato: Subdomain songbook.de-lange.de → DNS → CNAME auf <dein-github-name>.github.io
-GitHub: Settings → Pages → Custom domain songbook.de-lange.de, später "Enforce HTTPS".
-iPhone/iPad: Seite in Safari öffnen → Teilen → "Zum Home-Bildschirm".
