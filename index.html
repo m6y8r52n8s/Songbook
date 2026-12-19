@@ -14,11 +14,11 @@
 <meta name="apple-mobile-web-app-title" content="Songbook">
 <style>@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(atkinson-hyperlegible-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Atkinson Hyperlegible';font-style:italic;font-weight:400;font-display:swap;src:url(atkinson-hyperlegible-latin-400-italic.woff2) format('woff2')}@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Atkinson Hyperlegible';font-style:italic;font-weight:700;font-display:swap;src:url(atkinson-hyperlegible-latin-700-italic.woff2) format('woff2')}@font-face{font-family:'Courier Prime';font-style:normal;font-weight:400;font-display:swap;src:url(courier-prime-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Courier Prime';font-style:italic;font-weight:400;font-display:swap;src:url(courier-prime-latin-400-italic.woff2) format('woff2')}@font-face{font-family:'Courier Prime';font-style:normal;font-weight:700;font-display:swap;src:url(courier-prime-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Courier Prime';font-style:italic;font-weight:700;font-display:swap;src:url(courier-prime-latin-700-italic.woff2) format('woff2')}</style>
 <style>
-:root{color-scheme:only light;--bg:light-dark(#ffffff,#121212);--bar:light-dark(#f3f1ec,#1d1d1d);--ink:light-dark(#151515,#ececec);--mute:light-dark(#6b6b6b,#9a9a9a);--chord:var(--ink);--accent:light-dark(#c0392b,#ff8a73);--line:light-dark(#dedad2,#333);--btn:light-dark(#ffffff,#2a2a2a);--on:light-dark(#151515,#ececec);--onink:light-dark(#fff,#121212)}
+:root{color-scheme:only light;--bg:#ffffff;--bar:#f3f1ec;--ink:#151515;--mute:#6b6b6b;--chord:var(--ink);--accent:#c0392b;--line:#dedad2;--btn:#ffffff;--on:#151515;--onink:#fff}
 :root,:root[data-theme]{color-scheme:only light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 button,select{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -111,7 +111,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 <main id="view" aria-live="polite"><p style="color:var(--mute)">Lieder werden geladen …</p></main>
 
 <style>
-#picker{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column}
+#picker{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;background:var(--bg);display:flex;flex-direction:column}
 #picker header{background:var(--bar);border-bottom:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 #picker .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #q{flex:1 1 200px;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink)}
@@ -139,7 +139,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 #list .empty{padding:18px 14px;color:var(--mute)}
 #lrow .chip{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lrow input{font:inherit;font-size:16px;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);width:12em}
-#ldlg,#bkdlg{position:fixed;inset:0;z-index:12;background:#0005;display:flex;align-items:flex-end;justify-content:center}
+#ldlg,#bkdlg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:12;background:#0005;display:flex;align-items:flex-end;justify-content:center}
 #ldlg .sheet,#bkdlg .sheet{background:var(--bg);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:85vh;overflow-y:auto}
 #ldlg .row,#bkdlg .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #ldlg .fg,#bkdlg .fg{display:flex;flex-wrap:wrap;gap:6px}
@@ -210,655 +210,1134 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 </div>
 <button id="fab" aria-label="Auto-Scroll starten oder anhalten">▶</button>
 
+<script>if(!window.ResizeObserver||!String.prototype.matchAll||!Object.fromEntries||!Blob.prototype.arrayBuffer||!window.globalThis)document.write('<script src="legacy.js"><\/script>');</script>
 <script src="supabase.js"></script>
 <script src="qrcode.js"></script>
 <script src="cloud.js"></script>
 <script>
-{
-const $ = id => document.getElementById(id);
-const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-let SONGS = [];
-const HK = () => window.SONGBOOK_HOOKS || {};
-let S = {id:'', idx:0, variant:'orig', fit:'w', size:0, speed:3, list:'', tr:{}};
-try { Object.assign(S, JSON.parse(localStorage.getItem('songbook-test')||'{}')); } catch(e) {}
-const save = () => { try { localStorage.setItem('songbook-test', JSON.stringify(S)); } catch(e) {} };
-if (!S.tr || typeof S.tr !== 'object') S.tr = {};
-if (!S.size) S.size = Math.round(Math.min(22, Math.max(17, innerWidth/42)));
-
-/* ---------- Hilfen ---------- */
-const cls = f => [f.b&&'b', f.i&&'i', f.u&&'u', f.hl&&'hl'].filter(Boolean).join(' ');
-function runHTML(t, f, base) {
-  let st = f.sz ? ` style="font-size:${(f.sz/base).toFixed(3)}em"` : '';
-  let h = `<span class="${cls(f)}"${st}>${esc(t)}</span>`;
-  return f.sup ? `<sup>${h}</sup>` : h;
-}
-const runsHTML = (r, base) => r.map(([t,f]) => runHTML(t,f,base)).join('');
-const lineText = L => L.r.map(x=>x[0]).join('');
-const chars = r => { const a=[]; for (const [t,f] of r) for (const c of t) a.push([c,f]); return a; };
-function charsHTML(a, base) { // gleiche Formatierung zusammenfassen
-  let out='', buf='', cur=null;
-  for (const [c,f] of a) { if (f!==cur && buf) { out+=runHTML(buf,cur,base); buf=''; } cur=f; buf+=c; }
-  if (buf) out+=runHTML(buf,cur,base);
-  return out;
-}
-
-/* ---------- Variante 2: Original ---------- */
-function renderOrig(s) {
-  return '<div class="orig" id="orig">' + s.lines.map(L =>
-    `<div class="ol ${L.t}">${L.t==='empty' ? ' ' : runsHTML(L.r, s.base)}</div>`).join('') + '</div>';
-}
-function fitOrig() {
-  const o = $('orig'); if (!o) return;
-  o.style.fontSize = '10px';
-  const w = o.scrollWidth, h = o.scrollHeight;
-  const view = $('view'), cs = getComputedStyle(view);
-  const availW = view.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
-  const availH = innerHeight - $('bar').offsetHeight - $('info').offsetHeight - 24;
-  let fs = 10 * availW / w;
-  if (S.fit === 'p') fs = Math.min(fs, 10 * availH / h);
-  o.style.fontSize = Math.min(fs, 44).toFixed(2) + 'px';
-}
-
-/* ---------- Variante 1: Fließend ---------- */
-function pairHTML(s, chordL, lyricL, bgLs) {
-  const base = s.base;
-  const lyr = chars(lyricL.r);
-  const lyrSz = (lyricL.r.find(x=>x[0].trim())||[0,{}])[1].sz || base;
-  const anchors = new Map();
-  const get = col => anchors.get(col) || (anchors.set(col, {}), anchors.get(col));
-  for (const m of lineText(chordL).matchAll(/\S+/g)) {
-    const tok = m[0]; let h = 0;
-    while (h < tok.length-1 && '(-|\u2013'.includes(tok[h])) h++;
-    if (!/[A-Ha-h]/.test(tok)) h = 0;
-    const a = get(m.index + h); a.chord = tok; a.hang = h;
-  }
-  for (const B of bgLs) {
-    const bsz = (B.r.find(x=>x[0].trim())||[0,{}])[1].sz || base;
-    for (const m of lineText(B).matchAll(/\S+(?: \S+)*/g)) {
-      const col = Math.round(m.index * bsz / lyrSz);
-      get(col).bg = m[0];
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
     }
-  }
-  const cols = [...anchors.keys()].sort((a,b)=>a-b);
-  const pad = lyr.length ? lyr[lyr.length-1][1] : {};
-  while (lyr.length <= cols[cols.length-1]) lyr.push([' ', pad]);
-  const items = [];
-  if (cols[0] > 0) items.push({text: lyr.slice(0, cols[0])});
-  cols.forEach((c,k) => items.push({...anchors.get(c), text: lyr.slice(c, cols[k+1] ?? lyr.length)}));
-  // Stücke: Umbruch nur nach Leerzeichen erlaubt
-  const pieces = [];
-  for (const it of items) {
-    let start = 0; const t = it.text;
-    for (let j = 1; j <= t.length; j++) {
-      if (j === t.length || (/\s/.test(t[j-1][0]) && !/\s/.test(t[j][0]))) {
-        pieces.push({...(start===0 ? it : {}), text: t.slice(start, j)}); start = j;
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+{
+  let runHTML2 = function(t, f, base) {
+    let st = f.sz ? ` style="font-size:${(f.sz / base).toFixed(3)}em"` : "";
+    let h = `<span class="${cls(f)}"${st}>${esc(t)}</span>`;
+    return f.sup ? `<sup>${h}</sup>` : h;
+  }, charsHTML2 = function(a, base) {
+    let out = "", buf = "", cur = null;
+    for (const [c, f] of a) {
+      if (f !== cur && buf) {
+        out += runHTML2(buf, cur, base);
+        buf = "";
+      }
+      cur = f;
+      buf += c;
+    }
+    if (buf) out += runHTML2(buf, cur, base);
+    return out;
+  }, renderOrig2 = function(s) {
+    return '<div class="orig" id="orig">' + s.lines.map((L) => `<div class="ol ${L.t}">${L.t === "empty" ? " " : runsHTML(L.r, s.base)}</div>`).join("") + "</div>";
+  }, fitOrig2 = function() {
+    const o = $("orig");
+    if (!o) return;
+    o.style.fontSize = "10px";
+    const w = o.scrollWidth, h = o.scrollHeight;
+    const view = $("view"), cs = getComputedStyle(view);
+    const availW = view.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+    const availH = innerHeight - $("bar").offsetHeight - $("info").offsetHeight - 24;
+    let fs = 10 * availW / w;
+    if (S.fit === "p") fs = Math.min(fs, 10 * availH / h);
+    o.style.fontSize = Math.min(fs, 44).toFixed(2) + "px";
+  }, pairHTML2 = function(s, chordL, lyricL, bgLs) {
+    const base = s.base;
+    const lyr = chars(lyricL.r);
+    const lyrSz = (lyricL.r.find((x) => x[0].trim()) || [0, {}])[1].sz || base;
+    const anchors = /* @__PURE__ */ new Map();
+    const get = (col) => anchors.get(col) || (anchors.set(col, {}), anchors.get(col));
+    for (const m of lineText(chordL).matchAll(/\S+/g)) {
+      const tok = m[0];
+      let h = 0;
+      while (h < tok.length - 1 && "(-|–".includes(tok[h])) h++;
+      if (!/[A-Ha-h]/.test(tok)) h = 0;
+      const a = get(m.index + h);
+      a.chord = tok;
+      a.hang = h;
+    }
+    for (const B of bgLs) {
+      const bsz = (B.r.find((x) => x[0].trim()) || [0, {}])[1].sz || base;
+      for (const m of lineText(B).matchAll(/\S+(?: \S+)*/g)) {
+        const col = Math.round(m.index * bsz / lyrSz);
+        get(col).bg = m[0];
       }
     }
-    if (!t.length) pieces.push({...it, text: []});
-  }
-  let html = '', grp = '';
-  const flush = () => { if (grp) html += `<span class="g">${grp}</span><wbr>`; grp=''; };
-  pieces.forEach((p,k) => {
-    const prev = pieces[k-1];
-    if (prev && prev.text.length && /\s/.test(prev.text[prev.text.length-1][0])) flush();
-    let ch = '';
-    if (p.chord) ch = p.hang ? `<span class="h">${esc(p.chord.slice(0,p.hang))}</span>${esc(p.chord.slice(p.hang))}` : esc(p.chord);
-    grp += `<span class="p${p.bg?' hasbg':''}"><span class="c">${ch}</span><span class="x">${charsHTML(p.text, base)||''}</span>${p.bg?`<span class="bgx">${esc(p.bg)}</span>`:''}</span>`;
-  });
-  flush();
-  return `<div class="pair">${html}</div>`;
-}
-function renderFlow(s) {
-  const L = s.lines; let out = '', i = 0, lastEmpty = true;
-  while (i < L.length) {
-    const l = L[i];
-    if (l.t === 'empty') { if (!lastEmpty) out += '<div class="gap"></div>'; lastEmpty = true; i++; continue; }
-    lastEmpty = false;
-    if (l.t === 'chord' && L[i+1] && L[i+1].t === 'lyric') {
-      const bgs = []; let j = i+2;
-      while (L[j] && L[j].t === 'bg') bgs.push(L[j++]);
-      out += pairHTML(s, l, L[i+1], bgs); i = j; continue;
+    const cols = [...anchors.keys()].sort((a, b) => a - b);
+    const pad = lyr.length ? lyr[lyr.length - 1][1] : {};
+    while (lyr.length <= cols[cols.length - 1]) lyr.push([" ", pad]);
+    const items = [];
+    if (cols[0] > 0) items.push({ text: lyr.slice(0, cols[0]) });
+    cols.forEach((c, k) => {
+      var _a;
+      return items.push(__spreadProps(__spreadValues({}, anchors.get(c)), { text: lyr.slice(c, (_a = cols[k + 1]) != null ? _a : lyr.length) }));
+    });
+    const pieces = [];
+    for (const it of items) {
+      let start3 = 0;
+      const t = it.text;
+      for (let j = 1; j <= t.length; j++) {
+        if (j === t.length || /\s/.test(t[j - 1][0]) && !/\s/.test(t[j][0])) {
+          pieces.push(__spreadProps(__spreadValues({}, start3 === 0 ? it : {}), { text: t.slice(start3, j) }));
+          start3 = j;
+        }
+      }
+      if (!t.length) pieces.push(__spreadProps(__spreadValues({}, it), { text: [] }));
     }
-    if (l.t === 'tab') {
-      let blk = '';
-      while (L[i] && (L[i].t === 'tab' || L[i].t === 'tabtext')) blk += runsHTML(L[i++].r, s.base) + '\n';
-      out += `<div class="tabblock">${blk}</div>`; continue;
+    let html = "", grp = "";
+    const flush = () => {
+      if (grp) html += `<span class="g">${grp}</span><wbr>`;
+      grp = "";
+    };
+    pieces.forEach((p, k) => {
+      const prev = pieces[k - 1];
+      if (prev && prev.text.length && /\s/.test(prev.text[prev.text.length - 1][0])) flush();
+      let ch = "";
+      if (p.chord) ch = p.hang ? `<span class="h">${esc(p.chord.slice(0, p.hang))}</span>${esc(p.chord.slice(p.hang))}` : esc(p.chord);
+      grp += `<span class="p${p.bg ? " hasbg" : ""}"><span class="c">${ch}</span><span class="x">${charsHTML2(p.text, base) || ""}</span>${p.bg ? `<span class="bgx">${esc(p.bg)}</span>` : ""}</span>`;
+    });
+    flush();
+    return `<div class="pair">${html}</div>`;
+  }, renderFlow2 = function(s) {
+    const L = s.lines;
+    let out = "", i = 0, lastEmpty = true;
+    while (i < L.length) {
+      const l = L[i];
+      if (l.t === "empty") {
+        if (!lastEmpty) out += '<div class="gap"></div>';
+        lastEmpty = true;
+        i++;
+        continue;
+      }
+      lastEmpty = false;
+      if (l.t === "chord" && L[i + 1] && L[i + 1].t === "lyric") {
+        const bgs = [];
+        let j = i + 2;
+        while (L[j] && L[j].t === "bg") bgs.push(L[j++]);
+        out += pairHTML2(s, l, L[i + 1], bgs);
+        i = j;
+        continue;
+      }
+      if (l.t === "tab") {
+        let blk = "";
+        while (L[i] && (L[i].t === "tab" || L[i].t === "tabtext")) blk += runsHTML(L[i++].r, s.base) + "\n";
+        out += `<div class="tabblock">${blk}</div>`;
+        continue;
+      }
+      const k = { chord: "chordonly", bg: "bgline" }[l.t] || l.t;
+      const html = runsHTML(l.r, s.base).replace(/>([^<]*)</g, (m, t) => ">" + t.replace(/\S*-\S*/g, (w) => `<span style="white-space:nowrap">${w}</span>`) + "<");
+      out += `<div class="fl ${k}">${html}</div>`;
+      i++;
     }
-    const k = {chord:'chordonly', bg:'bgline'}[l.t] || l.t;
-    // Akkordfolgen wie "D-D4" nicht am Bindestrich umbrechen
-    const html = runsHTML(l.r, s.base).replace(/>([^<]*)</g, (m, t) => '>' + t.replace(/\S*-\S*/g, w => `<span style="white-space:nowrap">${w}</span>`) + '<');
-    out += `<div class="fl ${k}">${html}</div>`; i++;
-  }
-  return `<div class="flow" style="font-size:${S.size}px">${out}</div>`;
-}
-function fitTabs() {
-  document.querySelectorAll('.tabblock').forEach(t => {
-    t.style.fontSize = '';
-    if (t.scrollWidth > t.clientWidth) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * t.clientWidth / t.scrollWidth * .98) + 'px';
-  });
-}
-
-/* ---------- Transponieren ---------- */
-const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','H'];
-const NIDX = {C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,H:11,B:10};
-const CHORD_OK = /^[A-Ha-h]#?(?:[mM]?\d*|add\d+|sus\d*|dim|aug|\+|°|\d+|\(\d+\)|~|M\d+)*(?:\/[A-Ha-h]#?|\/\d+)?~?$/;
-function shiftNote(n, k) {
-  const lo = n[0] !== n[0].toUpperCase(), i = NIDX[n[0].toUpperCase() + (n[1] === '#' ? '#' : '')];
-  if (i === undefined) return n;
-  const r = NOTES[((i + k) % 12 + 12) % 12];
-  return lo ? r.toLowerCase() : r;
-}
-const trChord = (c, k) => c.replace(/^[A-Ha-h]#?/, m => shiftNote(m, k)).replace(/\/([A-Ha-h]#?)/, (m, b) => '/' + shiftNote(b, k));
-const trToken = (tok, k) => tok.split(/([|()\-\u2013*,])/).map(p => p && CHORD_OK.test(p) ? trChord(p, k) : p).join('');
-const trKey = (key, k) => key ? key.replace(/^[A-Ha-h]#?/, m => shiftNote(m, k)) : key;
-function trLine(L, k) {   // Akkorde verschieben, jede Akkord-Startspalte bleibt erhalten
-  if (L.t !== 'chord' && L.t !== 'label') return L;
-  const a = chars(L.r); if (!a.length) return L;
-  const t = a.map(x => x[0]).join(''), out = []; let ch = false;
-  const fill = n => { while (out.length < n) out.push([' ', (a[out.length] || a[a.length-1])[1]]); };
-  for (const m of t.matchAll(/\S+/g)) {
-    const f = a[m.index][1];
-    const nt = (L.t === 'chord' || (f.b && !f.u)) ? trToken(m[0], k) : m[0];
-    if (nt !== m[0]) ch = true;
-    fill(Math.max(m.index, out.length + (out.length ? 1 : 0)));
-    for (const c of nt) out.push([c, f]);
-  }
-  if (!ch) return L;
-  fill(t.length);
-  const r = [];
-  for (const [c, f] of out) { if (r.length && r[r.length-1][1] === f) r[r.length-1][0] += c; else r.push([c, f]); }
-  return {...L, r};
-}
-function stripCapo(L) {   // Capo-Hinweis wie "(Capo on 3rd fret)" aus dem Text nehmen
-  if (L.t === 'empty' || L.t === 'title') return L;
-  const a = chars(L.r), t = a.map(x => x[0]).join('');
-  const re = /\([^()]*\bcapon?\b[^()]*\)|^\s*[^()]*\bcapon?\b.*$/gi;
-  if (!re.test(t)) return L;
-  const drop = new Set(); re.lastIndex = 0;
-  for (const m of t.matchAll(re)) for (let i = m.index; i < m.index + m[0].length; i++) drop.add(i);
-  const rest = a.filter((x, i) => !drop.has(i));
-  if (!rest.map(x => x[0]).join('').trim()) return null;
-  const r = [];
-  for (const [c, f] of rest) { if (r.length && r[r.length-1][1] === f) r[r.length-1][0] += c; else r.push([c, f]); }
-  return {...L, r};
-}
-const trOf = s => S.tr[s.id] || {n:0, nc:false};
-function setTr(s, o) { o.n = ((o.n % 12) + 18) % 12 - 6 || 0; if (o.n === -6) o.n = 6; if (!o.n && !o.nc) delete S.tr[s.id]; else S.tr[s.id] = o; HK().tr?.(S.tr); }
-const shiftOf = s => { const T = trOf(s); return T.n + (T.nc ? s.capo : 0); };
-/* Schwierigkeit für transponierte Akkorde (wie bei der Auswertung der Word-Dateien) */
-function parseChord(tok) {
-  tok = tok.split('/')[0].replace(/^[()~|*]+|[()~|*]+$/g, '');
-  const m = /^([A-Ha-h])(#?)(.*)$/.exec(tok); if (!m) return null;
-  const root = m[1].toUpperCase() + m[2]; if (!(root in NIDX)) return null;
-  let minor = m[1] !== m[1].toUpperCase(), suf = m[3];
-  if (suf.startsWith('m') && !suf.startsWith('maj')) { minor = true; suf = suf.slice(1); }
-  return [NIDX[root], minor, suf];
-}
-function diffOf(lines) {
-  const chs = [];
-  for (const L of lines) {
-    let t = '';
-    if (L.t === 'chord') t = lineText(L);
-    else if (L.t === 'label') t = L.r.filter(([x, f]) => f.b && !f.u).map(x => x[0]).join('');
-    for (const tok of t.split(/[\s|]+/)) { if (/^\d+x$/.test(tok)) continue;
-      for (const part of tok.split(/[-\u2013]+/)) if (part && !part.startsWith('(')) { const c = parseChord(part); if (c) chs.push([...c, part.replace(/^[()~|*]+|[()~|*]+$/g, '')]); } }
-  }
-  if (!chs.length) return {diff:0, barre:[], special:[]};
-  const OPEN = new Set(['0f','2f','4f','7f','9f','2t','4t','9t']), key = (r, mi) => r + (mi ? 't' : 'f');
-  const barre = new Set(), special = new Set();
-  for (const [r, mi, suf, raw] of chs) {
-    if (raw.replace(/#/g,'').length > 2 && raw !== 'Cadd9') special.add(raw);   // Cadd9 leicht; # zählt nicht zur Länge
-    if (OPEN.has(key(r, mi))) continue;
-    if (r === 11 && !mi && suf.startsWith('7')) continue;
-    if (r === 5 && !mi && suf.startsWith('M7')) continue;
-    barre.add(key(r, mi));
-  }
-  const diff = special.size >= 3 ? 3 : (barre.size >= 2 || special.size === 2) ? 2 : 1;
-  const names = [...barre].map(b => { const r = NOTES[parseInt(b)]; return b.endsWith('t') ? r.toLowerCase() : r; }).sort();
-  return {diff, barre: names, special: [...special].sort()};
-}
-
-/* ---------- Favoriten & Listen ---------- */
-let LISTS = {order:['Favoriten'], items:{Favoriten:[]}};
-try { const x = JSON.parse(localStorage.getItem('songbook-lists') || 'null'); if (x && Array.isArray(x.order) && x.items) LISTS = x; } catch(e) {}
-if (!LISTS.items.Favoriten) { LISTS.items.Favoriten = []; LISTS.order.unshift('Favoriten'); }
-const saveL = (quiet) => { try { localStorage.setItem('songbook-lists', JSON.stringify(LISTS)); } catch(e) {} if (!quiet) HK().lists?.(LISTS); };
-const inList = (n, id) => (LISTS.items[n] || []).includes(id);
-function toggleIn(n, id) { const a = LISTS.items[n] || (LISTS.items[n] = []); const i = a.indexOf(id); i >= 0 ? a.splice(i, 1) : a.push(id); saveL(); }
-let IX = {};
-
-/* ---------- Anzeige ---------- */
-const LANG = {de:'Deutsch', en:'Englisch', it:'Italienisch', es:'Spanisch', '?':'Sonstige'};
-const MOOD = {F:'fröhlich', R:'ruhig', M:'melancholisch', L:'romantisch', K:'rockig', N:'nachdenklich', S:'lustig'};
-const OCC = {l:'Lagerfeuer', p:'Party', s:'Sommer & Urlaub', w:'Winter & Weihnachten', k:'Karneval', c:'Kinder'};
-const GENRE = {pop:'Pop', rock:'Rock', punk:'Punk', metal:'Metal', schlager:'Schlager', lieder:'Liedermacher', folk:'Folk & Traditional', country:'Country', dance:'Dance', soul:'Soul & Oldies', hiphop:'Hip-Hop', musical:'Musical & Film', kinder:'Kinderlied'};
-const DIFF = {1:'leicht', 2:'mittel', 3:'schwer'};
-const DEC = {a:'vor 1970', b:'70er', c:'80er', d:'90er', e:'2000er', f:'ab 2010'};
-const yearTxt = s => s.year ? String(s.year) : s.trad ? 'traditionell' : s.unreleased ? 'unveröffentlicht' : '';
-const decOf = y => !y ? '' : y < 1970 ? 'a' : y < 1980 ? 'b' : y < 1990 ? 'c' : y < 2000 ? 'd' : y < 2010 ? 'e' : 'f';
-function render() {
-  S.idx = (S.idx + SONGS.length) % SONGS.length;
-  const s0 = SONGS[S.idx], T = trOf(s0), k = shiftOf(s0);
-  HK().song?.(s0, T);
-  let lines0 = s0.lines;
-  if (T.nc) lines0 = lines0.map(stripCapo).filter(Boolean).filter((L, i, A) => !(L.t === 'empty' && i && A[i-1].t === 'empty'));
-  const s = (k || T.nc) ? {...s0, lines: k ? lines0.map(L => trLine(L, k)) : lines0} : s0;
-  const dd = k ? diffOf(s.lines) : {diff: s0.diff, barre: s0.barre, special: s0.special || []};
-  const fav = inList('Favoriten', s0.id);
-  $('fav').textContent = fav ? '★' : '☆';
-  $('fav').setAttribute('aria-pressed', fav);
-  $('fav').setAttribute('aria-label', fav ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen');
-  $('trv').textContent = 'Ton ' + (T.n > 0 ? '+' + T.n : T.n < 0 ? '−' + (-T.n) : '0');
-  $('trv').classList.toggle('on', !!T.n);
-  S.id = s.id;
-  $('pick').textContent = s.title;
-  $('v2').setAttribute('aria-pressed', S.variant==='orig');
-  $('v1').setAttribute('aria-pressed', S.variant==='flow');
-  $('fitw').setAttribute('aria-pressed', S.fit==='w');
-  $('fitp').setAttribute('aria-pressed', S.fit==='p');
-  $('fitgrp').hidden = S.variant !== 'orig';
-  $('sizegrp').hidden = S.variant !== 'flow';
-  $('speedv').textContent = S.speed;
-  const ids = S.list && LISTS.items[S.list], lp = ids ? ids.indexOf(s0.id) : -1;
-  const capoTxt = T.nc ? `<b>Ohne Capo</b> (Capo ${s0.capo} eingerechnet)` : `<b>${s0.capo ? 'Capo ' + s0.capo : 'Ohne Capo'}</b>`;
-  const capoBtn = s0.capo ? `<button class="mini" id="nocapo">${T.nc ? 'Mit Capo spielen' : 'Ohne Capo spielen'}</button>` : '';
-  const tip = T.n > 0 && !T.nc && s0.capo + T.n <= 11 ? ` <span>(gleicher Klang: Originalgriffe mit Capo ${s0.capo + T.n})</span>` : '';
-  const bits = [capoTxt + capoBtn,
-    s0.key ? `Tonart ${trKey(s0.key, k)}${!T.nc && s0.sounds ? ` (klingt ${trKey(s0.sounds, T.n)})` : ''}` : '',
-    T.n ? `<b>transponiert ${T.n > 0 ? '+' : '−'}${Math.abs(T.n)} Halbt${Math.abs(T.n) === 1 ? 'on' : 'öne'}</b>${tip}` : '',
-    `<b>${DIFF[dd.diff]||''}</b>${dd.barre.length || dd.special.length ? ` (${[dd.barre.length ? 'Barré: ' + dd.barre.join(', ') : '', dd.special.length ? 'Spezial: ' + dd.special.join(', ') : ''].filter(Boolean).join(' · ')})` : ''}`,
-    lp >= 0 ? `Liste „${esc(S.list)}“ ${lp+1} / ${ids.length}` : `${S.idx+1} / ${SONGS.length}`].filter(Boolean);
-  const tags = [s.mood.map(m=>MOOD[m]).join(', '), s.occ.map(o=>OCC[o]).join(', '), GENRE[s.genre], yearTxt(s) ? 'Erscheinungsjahr ' + yearTxt(s) : '', LANG[s.lang], s.x ? 'nicht jugendfrei' : ''].filter(Boolean);
-  let ih = bits.join(' · ') + `<div class="tags">${tags.join(' · ')}${s.src ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">Quelle</a>` : ''}${s.unsure ? ' · <span class="warn">Einordnung unsicher</span>' : ''}</div>`;
-  if (s.issues.length) ih += `<details><summary>${s.issues.length} Hinweis${s.issues.length>1?'e':''} zur Word-Datei</summary><ul>${s.issues.map(i=>`<li>${esc(i.m)}</li>`).join('')}</ul></details>`;
-  $('info').innerHTML = ih;
-  if ($('nocapo')) $('nocapo').onclick = () => { const o = {...trOf(s0)}; o.nc = !o.nc; setTr(s0, o); render(); };
-  $('view').classList.toggle('pagefit', S.variant === 'orig' && S.fit === 'p');
-  $('view').innerHTML = S.variant === 'orig' ? renderOrig(s) : renderFlow(s);
-  if (S.variant === 'orig') fitOrig(); else fitTabs();
-  save();
-}
-const go = d => {
-  const ids = S.list && (LISTS.items[S.list] || []).filter(id => id in IX);
-  if (ids && ids.length) { let p = ids.indexOf(SONGS[S.idx].id); p = p < 0 ? (d > 0 ? 0 : ids.length - 1) : (p + d + ids.length) % ids.length; S.idx = IX[ids[p]]; }
-  else S.idx += d;
-  stop(); scrollTo(0,0); render(); };
-const show = k => { S.idx = k; closePicker(); stop(); scrollTo(0,0); render(); };
-
-/* ---------- Liedauswahl ---------- */
-const N = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'`´]/g,'').replace(/[^a-z0-9ß]+/g,' ').trim();
-const F = {lang:'', capo:'', diff:'', iss:false, fam:false, mood:new Set(), occ:new Set(), genre:new Set(), dec:new Set(), y1:0, y2:0, sort:'t'};
-const GROUPS = [
-  {k:'mood', t:'Stimmung', o:MOOD, multi:true},
-  {k:'occ', t:'Anlass', o:OCC, multi:true},
-  {k:'diff', t:'Schwierigkeit', o:DIFF},
-  {k:'genre', t:'Genre', o:GENRE, multi:true},
-  {k:'lang', t:'Sprache', o:{de:'Deutsch', en:'Englisch', x:'Andere'}},
-  {k:'capo', t:'Capo', o:{1:'mit Capo', 0:'ohne Capo'}},
-  {k:'fam', t:'Sonstiges', o:{fam:'familientauglich'}, flag:true},
-  {k:'iss', t:'', o:{iss:'nur mit Hinweisen'}, flag:true},
-  {k:'dec', t:'Jahrzehnt', o:DEC, multi:true},
-];
-function drawFilters() {
-  $('fchips').innerHTML = GROUPS.map(g => `${g.t?`<div class="fl">${g.t}</div>`:''}<div class="fg">${Object.entries(g.o).map(([v,l]) => {
-    const on = g.flag ? F[g.k] : g.multi ? F[g.k].has(v) : F[g.k] === v;
-    return `<button class="chip" data-g="${g.k}" data-v="${v}" aria-pressed="${on}">${l}</button>`; }).join('')}</div>`).join('');
-  const n = GROUPS.reduce((a,g) => a + (g.flag ? +F[g.k] : g.multi ? F[g.k].size : +(F[g.k] !== '')), 0) + ((F.y1 || F.y2) ? 1 : 0);
-  $('ftog').textContent = n ? `Filter (${n})` : 'Filter';
-  $('ftog').classList.toggle('act', n > 0);
-  $('freset').hidden = !n;
-}
-const yearIn = () => { const a = parseInt($('y1').value) || 0, b = parseInt($('y2').value) || 0;
-  F.y1 = a >= 1000 ? a : 0; F.y2 = b >= 1000 ? b : 0; drawFilters(); drawList(); };
-$('y1').oninput = $('y2').oninput = yearIn;
-document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { F.sort = b.dataset.sort; document.querySelectorAll('[data-sort]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawList(); });
-$('fchips').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return;
-  const g = GROUPS.find(x => x.k === b.dataset.g), v = b.dataset.v;
-  if (g.flag) F[g.k] = !F[g.k];
-  else if (g.multi) F[g.k].has(v) ? F[g.k].delete(v) : F[g.k].add(v);
-  else F[g.k] = F[g.k] === v ? '' : v;
-  drawFilters(); drawList(); };
-$('ftog').onclick = () => { const o = $('fbox').hidden; $('fbox').hidden = !o; $('ftog').setAttribute('aria-expanded', o); };
-$('freset').onclick = () => { Object.assign(F, {lang:'', capo:'', diff:'', iss:false, fam:false, y1:0, y2:0}); $('y1').value = $('y2').value = ''; ['mood','occ','genre','dec'].forEach(k => F[k].clear()); drawFilters(); drawList(); };
-let shown = [];
-function filtered() {
-  const q = N($('q').value);
-  const any = (set, arr) => !set.size || arr.some(v => set.has(v));
-  const ok = s => (!F.lang || (F.lang==='x' ? !['de','en'].includes(s.lang) : s.lang===F.lang))
-    && (F.capo==='' || (F.capo==='1') === !!s.capo) && (!F.iss || s.issues.length)
-    && (!F.diff || String(s.diff) === F.diff) && (!F.fam || !s.x)
-    && any(F.mood, s.mood) && any(F.occ, s.occ) && any(F.genre, [s.genre]) && any(F.dec, [decOf(s.year)])
-    && (!F.y1 || (s.year && s.year >= F.y1)) && (!F.y2 || (s.year && s.year <= F.y2));
-  const base = S.list && LISTS.items[S.list] ? LISTS.items[S.list].filter(id => id in IX).map(id => [SONGS[IX[id]], IX[id]]) : SONGS.map((s,k)=>[s,k]);
-  const pool = base.filter(([s])=>ok(s));
-  if (F.sort === 'y') pool.sort((a,b) => (a[0].year||9999) - (b[0].year||9999) || a[1] - b[1]);
-  if (!q) return pool.map(([s,k])=>({k}));
-  const words = q.split(' ');
-  const inT = pool.filter(([s])=>words.every(w=>s._t.includes(w))).map(([s,k])=>({k}));
-  const inL = q.length < 3 ? [] : pool.filter(([s])=>!words.every(w=>s._t.includes(w)) && s._l.includes(q)).map(([s,k])=>{
-    const line = s._lines.find(l=>N(l).includes(q)) || ''; return {k, hit:line.trim()}; });
-  return inT.concat(inL);
-}
-function drawList() {
-  shown = filtered();
-  $('cnt').textContent = `${shown.length} Lied${shown.length===1?'':'er'}`;
-  $('list').innerHTML = shown.map(({k,hit}) => { const s = SONGS[k];
-    const m = [DIFF[s.diff], s.capo ? 'Capo ' + s.capo : '', s.mood.map(x=>MOOD[x]).join(', '), GENRE[s.genre], yearTxt(s), s.issues.length ? `<span class="warn">${s.issues.length} Hinweis${s.issues.length>1?'e':''}</span>` : ''].filter(Boolean).join(' · ');
-    const ord = S.list ? `<span class="ord"><button data-mv="-1" data-id="${esc(s.id)}" aria-label="Nach oben">↑</button><button data-mv="1" data-id="${esc(s.id)}" aria-label="Nach unten">↓</button><button data-rm="${esc(s.id)}" aria-label="Aus der Liste entfernen">✕</button></span>` : '';
-    return `<li><button data-k="${k}" aria-current="${k===S.idx}"><span class="t">${inList('Favoriten', s.id) ? '★ ' : ''}${esc(s.title)}</span><span class="m">${m}</span>${hit?`<span class="hit">„${esc(hit)}“</span>`:''}</button>${ord}</li>`; }).join('');
-  if (S.list && !(LISTS.items[S.list] || []).length) $('list').innerHTML = `<li class="empty">Diese Liste ist noch leer. Öffne ein Lied und tippe oben auf ${S.list === 'Favoriten' ? '☆' : '„Listen“'}, um es hinzuzufügen.</li>`;
-}
-function openPicker() { stop(); $('picker').hidden = false; drawLRow(); drawBk(); document.body.style.overflow = 'hidden'; drawList(); $('q').focus(); const c = $('list').querySelector('[aria-current=true]'); c && c.scrollIntoView({block:'center'}); }
-function closePicker() { $('picker').hidden = true; document.body.style.overflow = ''; }
-$('pick').onclick = openPicker;
-$('close').onclick = closePicker;
-$('q').oninput = drawList;
-$('q').onkeydown = e => { if (e.key === 'Enter' && shown[0]) show(shown[0].k); };
-$('list').onclick = e => {
-  const mv = e.target.closest('[data-mv]'), rm = e.target.closest('[data-rm]');
-  if (mv || rm) { const a = LISTS.items[S.list]; if (!a) return;
-    if (rm) { a.splice(a.indexOf(rm.dataset.rm), 1); }
-    else { const i = a.indexOf(mv.dataset.id), j = i + +mv.dataset.mv; if (j >= 0 && j < a.length) [a[i], a[j]] = [a[j], a[i]]; }
-    saveL(); drawLRow(); drawList();
-    const again = $('list').querySelector(`[data-id="${CSS.escape((mv||rm).dataset.id || '')}"][data-mv="${mv ? mv.dataset.mv : ''}"]`); again && again.focus();
-    return; }
-  const b = e.target.closest('button[data-k]'); if (b) show(+b.dataset.k); };
-/* Listen-Leiste in der Liedauswahl */
-let lrowMode = '';
-function drawLRow() {
-  const cur = S.list && LISTS.items[S.list] ? S.list : (S.list = '', '');
-  if (lrowMode === 'ren') {
-    $('lrow').innerHTML = `<input id="lren" type="text" value="${esc(cur)}" maxlength="40" aria-label="Neuer Name"><button id="lrenok">OK</button><button id="lrenno">Abbrechen</button>`;
-    $('lren').focus(); $('lren').select(); return;
-  }
-  let h = `<button class="chip" data-l="" aria-pressed="${!cur}">Alle Lieder</button>` +
-    LISTS.order.map(n => `<button class="chip" data-l="${esc(n)}" aria-pressed="${n === cur}">${n === 'Favoriten' ? '★ ' : ''}${esc(n)} (${(LISTS.items[n] || []).length})</button>`).join('');
-  if (cur && cur !== 'Favoriten') h += lrowMode === 'del'
-    ? `<button id="ldelok" class="chip" style="color:var(--accent);border-color:var(--accent)">„${esc(cur)}“ wirklich löschen?</button><button id="ldelno" class="chip">Nein</button>`
-    : `<button id="lren1" class="chip">Umbenennen</button><button id="ldel1" class="chip">Löschen</button>`;
-  $('lrow').innerHTML = h;
-}
-$('lrow').onclick = e => {
-  const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.l !== undefined) { S.list = t.dataset.l; lrowMode = ''; save(); drawLRow(); drawList(); render(); return; }
-  if (t.id === 'lren1') lrowMode = 'ren';
-  else if (t.id === 'ldel1') lrowMode = 'del';
-  else if (t.id === 'ldelno' || t.id === 'lrenno') lrowMode = '';
-  else if (t.id === 'ldelok') { LISTS.order = LISTS.order.filter(n => n !== S.list); delete LISTS.items[S.list]; S.list = ''; saveL(); save(); lrowMode = ''; drawList(); render(); }
-  else if (t.id === 'lrenok') { renameList(); return; }
-  drawLRow();
-};
-$('lrow').onkeydown = e => { if (e.target.id === 'lren') { if (e.key === 'Enter') renameList(); if (e.key === 'Escape') { e.stopPropagation(); lrowMode = ''; drawLRow(); } } };
-function renameList() {
-  const nn = $('lren').value.trim().slice(0, 40), old = S.list;
-  if (nn && nn !== old && !LISTS.items[nn]) { LISTS.items[nn] = LISTS.items[old]; delete LISTS.items[old]; LISTS.order = LISTS.order.map(n => n === old ? nn : n); S.list = nn; saveL(); save(); }
-  lrowMode = ''; drawLRow(); render();
-}
-/* Listen-Dialog für das aktuelle Lied */
-function drawLDlg() {
-  const s = SONGS[S.idx];
-  $('ldtitle').textContent = s.title;
-  $('ldchips').innerHTML = LISTS.order.map(n => `<button class="chip" data-n="${esc(n)}" aria-pressed="${inList(n, s.id)}">${n === 'Favoriten' ? '★ ' : ''}${esc(n)}</button>`).join('');
-}
-$('lists').onclick = () => { stop(); drawLDlg(); $('lmsg').textContent = ''; $('ldlg').hidden = false; document.body.style.overflow = 'hidden'; $('ldchips').querySelector('button').focus(); };
-const closeLDlg = () => { $('ldlg').hidden = true; document.body.style.overflow = ''; render(); $('lists').focus(); };
-$('ldclose').onclick = closeLDlg;
-$('ldlg').onclick = e => { if (e.target === $('ldlg')) closeLDlg(); };
-$('ldchips').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; toggleIn(b.dataset.n, SONGS[S.idx].id); drawLDlg(); $('ldchips').querySelector(`[data-n="${CSS.escape(b.dataset.n)}"]`).focus(); };
-function addList() {
-  const n = $('lnew').value.trim().slice(0, 40); if (!n) return;
-  if (!LISTS.items[n]) { LISTS.items[n] = []; LISTS.order.push(n); }
-  if (!inList(n, SONGS[S.idx].id)) LISTS.items[n].push(SONGS[S.idx].id);
-  saveL(); $('lnew').value = ''; drawLDlg();
-}
-$('ladd').onclick = addList;
-$('lnew').onkeydown = e => { if (e.key === 'Enter') addList(); };
-$('lexp').onclick = () => { $('lcode').value = JSON.stringify(LISTS); $('lcode').select(); $('lmsg').textContent = 'Code markiert – jetzt kopieren.'; try { navigator.clipboard.writeText($('lcode').value).then(() => $('lmsg').textContent = 'Code in die Zwischenablage kopiert.', () => {}); } catch(e) {} };
-$('limp').onclick = () => {
-  let x; try { x = JSON.parse($('lcode').value); } catch(e) {}
-  if (!x || !Array.isArray(x.order) || !x.items) { $('lmsg').textContent = 'Das ist kein gültiger Listen-Code.'; return; }
-  let n = 0;
-  for (const name of x.order) { const src = x.items[name]; if (typeof name !== 'string' || !Array.isArray(src)) continue;
-    if (!LISTS.items[name]) { LISTS.items[name] = []; LISTS.order.push(name); }
-    for (const id of src) if (typeof id === 'string' && !LISTS.items[name].includes(id)) { LISTS.items[name].push(id); n++; } }
-  saveL(); drawLDlg(); $('lmsg').textContent = `Übernommen: ${n} Einträge ergänzt.`;
-};
-$('fav').onclick = () => { toggleIn('Favoriten', SONGS[S.idx].id); render(); };
-/* Transponieren */
-const trBy = d => { const s = SONGS[S.idx], o = {...trOf(s)}; o.n += d; setTr(s, o); render(); };
-$('trdn').onclick = () => trBy(-1);
-$('trup').onclick = () => trBy(1);
-$('trv').onclick = () => { const s = SONGS[S.idx]; setTr(s, {n:0, nc:trOf(s).nc}); render(); };
-drawFilters();
-$('rand').onclick = () => { const f = filtered(); if (f.length) show(f[Math.floor(Math.random()*f.length)].k); };
-$('prev').onclick = () => go(-1);
-$('next').onclick = () => go(1);
-$('v2').onclick = () => { S.variant='orig'; render(); };
-$('v1').onclick = () => { S.variant='flow'; render(); };
-$('fitw').onclick = () => { S.fit='w'; render(); };
-$('fitp').onclick = () => { S.fit='p'; render(); };
-$('smaller').onclick = () => { S.size = Math.max(11, S.size-1); render(); };
-$('bigger').onclick = () => { S.size = Math.min(40, S.size+1); render(); };
-
-/* ---------- Auto-Scroll ---------- */
-let playing = false, last = 0, acc = 0, lock = null;
-async function wake() { try { if (!lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch(e) {} }
-function tick(t) {
-  if (!playing) return;
-  const dt = last ? (t - last) / 1000 : 0; last = t;
-  acc += dt * S.speed * 8;
-  const px = Math.floor(acc);
-  if (px) { acc -= px; scrollBy(0, px); }
-  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) return stop();
-  requestAnimationFrame(tick);
-}
-
-/* ---------- Backup: alle Lieder als Word-Dateien im Zip ---------- */
-const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-const enc = new TextEncoder();
-async function deflate(u8) {
-  if (typeof CompressionStream === 'undefined') return null;
-  try { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch(e) { return null; }
-}
-/* files: [{name, data:Uint8Array}] → Blob (Zip, UTF-8-Namen) */
-async function makeZip(files, compress) {
-  const parts = [], cd = []; let off = 0;
-  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
-  for (const f of files) {
-    const nm = enc.encode(f.name), crc = crc32(f.data);
-    let body = f.data, meth = 0;
-    if (compress) { const z = await deflate(f.data); if (z && z.length < f.data.length) { body = z; meth = 8; } }
-    const h = new DataView(new ArrayBuffer(30));
-    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, meth, true);
-    h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, body.length, true); h.setUint32(22, f.data.length, true);
-    h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
-    parts.push(h, nm, body);
-    const c = new DataView(new ArrayBuffer(46));
-    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, meth, true);
-    c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, body.length, true); c.setUint32(24, f.data.length, true);
-    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
-    cd.push(c, nm);
-    off += 30 + nm.length + body.length;
-  }
-  const cdSize = cd.reduce((a, x) => a + x.byteLength, 0);
-  const e = new DataView(new ArrayBuffer(22));
-  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
-  return new Blob([...parts, ...cd, e], {type: 'application/zip'});
-}
-const xesc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const DOCX_CT = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
-const DOCX_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
-const DOC_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
-const FONT = '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>';
-const stylesXml = base => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>${FONT}<w:sz w:val="${Math.round(base*2)}"/><w:szCs w:val="${Math.round(base*2)}"/><w:lang w:val="de-DE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
-function runXml(t, f, base) {
-  const sz = Math.round((f.sz || base) * 2);
-  const pr = FONT + (f.b ? '<w:b/>' : '') + (f.i ? '<w:i/>' : '') + (f.u ? '<w:u w:val="single"/>' : '') + (f.hl ? '<w:highlight w:val="yellow"/>' : '') + `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>` + (f.sup ? '<w:vertAlign w:val="superscript"/>' : '');
-  return `<w:r><w:rPr>${pr}</w:rPr><w:t xml:space="preserve">${xesc(t)}</w:t></w:r>`;
-}
-function docXml(s) {
-  const base = s.base || 12;
-  let maxW = 0, hgt = 0;
-  const ps = s.lines.map(L => {
-    let w = 0, mx = L.r.length ? 0 : base; for (const [t, f] of L.r) { w += t.length * 0.6 * (f.sz || base); mx = Math.max(mx, f.sz || base); }
-    if (w <= 580) maxW = Math.max(maxW, w); /* noch längere Zeilen brechen auch im Original um */
-    hgt += mx * 1.14 * Math.max(1, Math.ceil(w / 540));
-    if (!L.r.length) return `<w:p><w:pPr><w:rPr><w:sz w:val="${Math.round(base*2)}"/></w:rPr></w:pPr></w:p>`;
-    return '<w:p>' + L.r.map(([t, f]) => runXml(t, f, base)).join('') + '</w:p>';
-  }).join('');
-  /* A4, links 2,5 cm; Ränder nur so weit verkleinern, dass keine Zeile umbricht */
-  const needW = Math.ceil(maxW * 20) + 40;
-  const right = Math.max(26, Math.min(1417, 11906 - 1417 - needW));
-  const left = 11906 - 1417 - right >= needW ? 1417 : Math.max(284, 11906 - right - needW);
-  /* unten/oben wie in den Vorlagen knapp halten, damit alles auf eine Seite passt */
-  const need = Math.ceil(hgt * 20 + base * 40);
-  const bottom = 16838 - 1417 - 567 >= need ? 567 : 0;
-  const top = 16838 - 1417 - bottom >= need ? 1417 : Math.max(284, 16838 - bottom - need);
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${ps}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${top}" w:right="${right}" w:bottom="${bottom}" w:left="${left}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
-}
-async function songDocx(s) {
-  return new Uint8Array(await (await makeZip([
-    {name: '[Content_Types].xml', data: enc.encode(DOCX_CT)},
-    {name: '_rels/.rels', data: enc.encode(DOCX_RELS)},
-    {name: 'word/_rels/document.xml.rels', data: enc.encode(DOC_RELS)},
-    {name: 'word/document.xml', data: enc.encode(docXml(s))},
-    {name: 'word/styles.xml', data: enc.encode(stylesXml(s.base || 12))},
-  ], true)).arrayBuffer());
-}
-const cleanSong = s => { const o = {}; for (const k in s) if (k[0] !== '_') o[k] = s[k]; return o; };
-const fname = s => s.id.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'Lied';
-const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${p(d.getFullYear() % 100)}${p(d.getMonth()+1)}${p(d.getDate())}`; };
-const bkName = () => `${today()}_Backup_Songbook`;
-async function buildBackup(onProg) {
-  const dir = `${bkName()}/`, files = [], used = new Set();
-  for (let i = 0; i < SONGS.length; i++) {
-    let n = fname(SONGS[i]); while (used.has(n.toLowerCase())) n += '_'; used.add(n.toLowerCase());
-    files.push({name: dir + 'Lieder/' + n + '.docx', data: await songDocx(SONGS[i])});
-    if (i % 20 === 0) { onProg && onProg(i / SONGS.length); await new Promise(r => setTimeout(r)); }
-  }
-  const data = {format: 'songbook-backup', version: 1, erstellt: new Date().toISOString(), lieder: SONGS.map(cleanSong), listen: LISTS, transponierung: S.tr || {}};
-  files.push({name: dir + 'songbook-daten.json', data: enc.encode(JSON.stringify(data))});
-  onProg && onProg(1);
-  return {blob: await makeZip(files, false), name: `${bkName()}.zip`};
-}
-window.__songbookBackup = {buildBackup, songDocx, docXml};
-/* Änderungen seit dem letzten Backup (pro Gerät) */
-const fnv = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
-const songHash = s => fnv(JSON.stringify(cleanSong(s)));
-const listHash = () => fnv(JSON.stringify(LISTS) + JSON.stringify(S.tr || {}));
-let BK = null;
-try { BK = JSON.parse(localStorage.getItem('songbook-backup') || 'null'); } catch(e) {}
-function bkChanges() {
-  if (!BK || !BK.h) return null;
-  let n = 0; const seen = new Set();
-  for (const s of SONGS) { seen.add(s.id); if (BK.h[s.id] !== songHash(s)) n++; }
-  for (const id in BK.h) if (!seen.has(id)) n++;
-  return {songs: n, lists: BK.l !== listHash()};
-}
-function drawBk() {
-  if (!SONGS.length) return;
-  const c = bkChanges(), due = !c || c.songs > 0 || c.lists;
-  const n = c ? c.songs + (c.lists ? 1 : 0) : 0;
-  $('bk').classList.toggle('due', due);
-  $('bk').textContent = !c ? 'Backup ●' : n ? `Backup (${n})` : 'Backup';
-  $('bk').setAttribute('aria-label', !c ? 'Backup – noch keins gemacht' : n ? `Backup – ${n} Änderungen seit dem letzten Backup` : 'Backup – alles gesichert');
-  let t;
-  if (!c) t = 'Auf diesem Gerät wurde noch kein Backup gemacht.';
-  else {
-    const when = new Date(BK.at).toLocaleDateString('de-DE', {day: 'numeric', month: 'long', year: 'numeric'});
-    const parts = [];
-    if (c.songs) parts.push(c.songs === 1 ? '1 Lied geändert' : `${c.songs} Lieder geändert`);
-    if (c.lists) parts.push('Listen oder Transponierungen geändert');
-    t = parts.length ? `${parts.join(', ')} seit dem letzten Backup am ${when}.` : `Alles gesichert – letztes Backup am ${when}.`;
-  }
-  $('bkstat').textContent = t;
-}
-let DL = null;
-const dlReady = (async () => { try { DL = window.claude?.use ? await window.claude.use('downloads') : null; } catch(e) { DL = null; }
-  if (!DL && !window.claude) DL = {save: async ({filename, data}) => { const u = URL.createObjectURL(data), a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); return {status: 'saved'}; }};
-})();
-$('bk').onclick = () => { drawBk(); $('bkmsg').textContent = ''; $('bkdlg').hidden = false; $('bkgo').focus(); };
-const closeBk = () => { $('bkdlg').hidden = true; $('bk').focus(); };
-$('bkclose').onclick = closeBk;
-$('bkdlg').onclick = e => { if (e.target === $('bkdlg')) closeBk(); };
-$('bkgo').onclick = async () => {
-  const b = $('bkgo'); b.disabled = true; $('bkprog').hidden = false; $('bkmsg').textContent = 'Word-Dateien werden erstellt …';
-  try {
-    const {blob, name} = await buildBackup(p => { $('bkprog').value = p; $('bkmsg').textContent = `Word-Dateien werden erstellt … ${Math.round(p * 100)} %`; });
-    $('bkmsg').textContent = `Fertig (${(blob.size / 1048576).toFixed(1)} MB) – wird gespeichert …`;
-    await dlReady;
-    if (!DL) { $('bkmsg').textContent = 'Speichern ist in dieser Ansicht nicht möglich. Öffne die App im Browser auf claude.ai.'; return; }
-    try { await DL.save({filename: name, data: blob}); }
-    catch (e) {
-      const m = {declined: 'Speichern abgebrochen – es wurde kein Backup gespeichert.', rate_limited: 'Gerade läuft schon ein Speichern. Bitte gleich nochmal versuchen.', host_unavailable: 'Diese App kann keine Dateien speichern. Bitte im Browser oder am Computer öffnen.'};
-      $('bkmsg').textContent = m[e && e.code] || 'Speichern hat nicht geklappt. Bitte nochmal versuchen.'; return;
+    return `<div class="flow" style="font-size:${S.size}px">${out}</div>`;
+  }, fitTabs2 = function() {
+    document.querySelectorAll(".tabblock").forEach((t) => {
+      t.style.fontSize = "";
+      if (t.scrollWidth > t.clientWidth) t.style.fontSize = parseFloat(getComputedStyle(t).fontSize) * t.clientWidth / t.scrollWidth * 0.98 + "px";
+    });
+  }, shiftNote2 = function(n, k) {
+    const lo = n[0] !== n[0].toUpperCase(), i = NIDX[n[0].toUpperCase() + (n[1] === "#" ? "#" : "")];
+    if (i === void 0) return n;
+    const r = NOTES[((i + k) % 12 + 12) % 12];
+    return lo ? r.toLowerCase() : r;
+  }, trLine2 = function(L, k) {
+    if (L.t !== "chord" && L.t !== "label") return L;
+    const a = chars(L.r);
+    if (!a.length) return L;
+    const t = a.map((x) => x[0]).join(""), out = [];
+    let ch = false;
+    const fill = (n) => {
+      while (out.length < n) out.push([" ", (a[out.length] || a[a.length - 1])[1]]);
+    };
+    for (const m of t.matchAll(/\S+/g)) {
+      const f = a[m.index][1];
+      const nt = L.t === "chord" || f.b && !f.u ? trToken(m[0], k) : m[0];
+      if (nt !== m[0]) ch = true;
+      fill(Math.max(m.index, out.length + (out.length ? 1 : 0)));
+      for (const c of nt) out.push([c, f]);
     }
-    BK = {at: new Date().toISOString(), h: Object.fromEntries(SONGS.map(s => [s.id, songHash(s)])), l: listHash()};
-    try { localStorage.setItem('songbook-backup', JSON.stringify(BK)); } catch(e) {}
-    drawBk(); $('bkmsg').textContent = 'Backup gespeichert.';
-  } catch (e) { $('bkmsg').textContent = 'Beim Erstellen ist ein Fehler aufgetreten.'; }
-  finally { b.disabled = false; $('bkprog').hidden = true; }
-};
-
-function start() { playing = true; last = 0; acc = 0; $('play').textContent = '❚❚ Pause'; $('fab').textContent = '❚❚'; wake(); requestAnimationFrame(tick); }
-function stop() { playing = false; $('play').textContent = '▶ Scroll'; $('fab').textContent = '▶'; }
-$('play').onclick = $('fab').onclick = () => playing ? stop() : start();
-$('slower').onclick = () => { S.speed = Math.max(1, S.speed-1); render(); };
-$('faster').onclick = () => { S.speed = Math.min(15, S.speed+1); render(); };
-document.addEventListener('pointerdown', wake, {once:true});
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && playing) wake(); });
-
-addEventListener('keydown', e => {
-  if (!$('bkdlg').hidden) { if (e.key === 'Escape') closeBk(); return; }
-  if (!$('ldlg').hidden) { if (e.key === 'Escape') closeLDlg(); return; }
-  if (!$('picker').hidden) { if (e.key === 'Escape') closePicker(); return; }
-  if (e.target.tagName === 'INPUT') return;
-  if (e.key === 'ArrowRight') go(1);
-  else if (e.key === 'ArrowLeft') go(-1);
-  else if (e.key === ' ') { e.preventDefault(); playing ? stop() : start(); }
-});
-new ResizeObserver(() => S.variant === 'orig' ? fitOrig() : fitTabs()).observe($('view'));
-document.fonts && document.fonts.ready.then(() => SONGS.length && (S.variant === 'orig' ? fitOrig() : fitTabs()));
-
-function prep(list) {
-  for (const s of list) {
-    s._t = N(s.title + ' ' + (s.mood||[]).map(m=>MOOD[m]).join(' ') + ' ' + (s.occ||[]).map(o=>OCC[o]).join(' ') + ' ' + (GENRE[s.genre]||''));
-    s._lines = s.lines.filter(L => L.t === 'lyric').map(lineText);
-    s._l = N(s._lines.join(' '));
-  }
-  SONGS = list; IX = {}; SONGS.forEach((s, i) => IX[s.id] = i);
-}
-/* Schnittstelle für die Website-Version (Anmeldung, Supabase, Session-Modus) */
-window.SONGBOOK_APP = {
-  get songs() { return SONGS; }, get lists() { return LISTS; }, get state() { return S; }, get current() { return SONGS[S.idx]; },
-  setLists(x) { if (x && Array.isArray(x.order) && x.items) { LISTS = x; if (!LISTS.items.Favoriten) { LISTS.items.Favoriten = []; LISTS.order.unshift('Favoriten'); } saveL(true); if (SONGS.length) render(); } },
-  setTrAll(x) { S.tr = x && typeof x === 'object' ? x : {}; save(); if (SONGS.length) render(); },
-  replaceSongs(list, keepId) { const id = keepId || (SONGS[S.idx] || {}).id; prep(list); const k = SONGS.findIndex(s => s.id === id); S.idx = k >= 0 ? k : 0; if (SONGS.length) render(); drawBk(); },
-  goTo(id) { const k = IX[id]; if (k === undefined) return false; S.idx = k; S.list = ''; render(); window.scrollTo({top: 0}); return true; },
-  setTrFor(id, o) { const s = SONGS[IX[id]]; if (s) { setTr(s, o); render(); } },
-  render() { SONGS.length && render(); }
-};
-(async () => {
-  let list;
-  try {
-    const prog = t => { $('view').firstElementChild && ($('view').firstElementChild.textContent = t); };
-    if (window.SONGBOOK_SOURCE) list = await window.SONGBOOK_SOURCE.load(prog);
+    if (!ch) return L;
+    fill(t.length);
+    const r = [];
+    for (const [c, f] of out) {
+      if (r.length && r[r.length - 1][1] === f) r[r.length - 1][0] += c;
+      else r.push([c, f]);
+    }
+    return __spreadProps(__spreadValues({}, L), { r });
+  }, stripCapo2 = function(L) {
+    if (L.t === "empty" || L.t === "title") return L;
+    const a = chars(L.r), t = a.map((x) => x[0]).join("");
+    const re = /\([^()]*\bcapon?\b[^()]*\)|^\s*[^()]*\bcapon?\b.*$/gi;
+    if (!re.test(t)) return L;
+    const drop = /* @__PURE__ */ new Set();
+    re.lastIndex = 0;
+    for (const m of t.matchAll(re)) for (let i = m.index; i < m.index + m[0].length; i++) drop.add(i);
+    const rest = a.filter((x, i) => !drop.has(i));
+    if (!rest.map((x) => x[0]).join("").trim()) return null;
+    const r = [];
+    for (const [c, f] of rest) {
+      if (r.length && r[r.length - 1][1] === f) r[r.length - 1][0] += c;
+      else r.push([c, f]);
+    }
+    return __spreadProps(__spreadValues({}, L), { r });
+  }, setTr2 = function(s, o) {
+    var _a, _b;
+    o.n = (o.n % 12 + 18) % 12 - 6 || 0;
+    if (o.n === -6) o.n = 6;
+    if (!o.n && !o.nc) delete S.tr[s.id];
+    else S.tr[s.id] = o;
+    (_b = (_a = HK()).tr) == null ? void 0 : _b.call(_a, S.tr);
+  }, parseChord2 = function(tok) {
+    tok = tok.split("/")[0].replace(/^[()~|*]+|[()~|*]+$/g, "");
+    const m = /^([A-Ha-h])(#?)(.*)$/.exec(tok);
+    if (!m) return null;
+    const root = m[1].toUpperCase() + m[2];
+    if (!(root in NIDX)) return null;
+    let minor = m[1] !== m[1].toUpperCase(), suf = m[3];
+    if (suf.startsWith("m") && !suf.startsWith("maj")) {
+      minor = true;
+      suf = suf.slice(1);
+    }
+    return [NIDX[root], minor, suf];
+  }, diffOf2 = function(lines) {
+    const chs = [];
+    for (const L of lines) {
+      let t = "";
+      if (L.t === "chord") t = lineText(L);
+      else if (L.t === "label") t = L.r.filter(([x, f]) => f.b && !f.u).map((x) => x[0]).join("");
+      for (const tok of t.split(/[\s|]+/)) {
+        if (/^\d+x$/.test(tok)) continue;
+        for (const part of tok.split(/[-\u2013]+/)) if (part && !part.startsWith("(")) {
+          const c = parseChord2(part);
+          if (c) chs.push([...c, part.replace(/^[()~|*]+|[()~|*]+$/g, "")]);
+        }
+      }
+    }
+    if (!chs.length) return { diff: 0, barre: [], special: [] };
+    const OPEN = /* @__PURE__ */ new Set(["0f", "2f", "4f", "7f", "9f", "2t", "4t", "9t"]), key = (r, mi) => r + (mi ? "t" : "f");
+    const barre = /* @__PURE__ */ new Set(), special = /* @__PURE__ */ new Set();
+    for (const [r, mi, suf, raw] of chs) {
+      if (raw.replace(/#/g, "").length > 2 && raw !== "Cadd9") special.add(raw);
+      if (OPEN.has(key(r, mi))) continue;
+      if (r === 11 && !mi && suf.startsWith("7")) continue;
+      if (r === 5 && !mi && suf.startsWith("M7")) continue;
+      barre.add(key(r, mi));
+    }
+    const diff = special.size >= 3 ? 3 : barre.size >= 2 || special.size === 2 ? 2 : 1;
+    const names = [...barre].map((b) => {
+      const r = NOTES[parseInt(b)];
+      return b.endsWith("t") ? r.toLowerCase() : r;
+    }).sort();
+    return { diff, barre: names, special: [...special].sort() };
+  }, toggleIn2 = function(n, id) {
+    const a = LISTS.items[n] || (LISTS.items[n] = []);
+    const i = a.indexOf(id);
+    i >= 0 ? a.splice(i, 1) : a.push(id);
+    saveL();
+  }, render2 = function() {
+    var _a, _b;
+    S.idx = (S.idx + SONGS.length) % SONGS.length;
+    const s0 = SONGS[S.idx], T = trOf(s0), k = shiftOf(s0);
+    (_b = (_a = HK()).song) == null ? void 0 : _b.call(_a, s0, T);
+    let lines0 = s0.lines;
+    if (T.nc) lines0 = lines0.map(stripCapo2).filter(Boolean).filter((L, i, A) => !(L.t === "empty" && i && A[i - 1].t === "empty"));
+    const s = k || T.nc ? __spreadProps(__spreadValues({}, s0), { lines: k ? lines0.map((L) => trLine2(L, k)) : lines0 }) : s0;
+    const dd = k ? diffOf2(s.lines) : { diff: s0.diff, barre: s0.barre, special: s0.special || [] };
+    const fav = inList("Favoriten", s0.id);
+    $("fav").textContent = fav ? "★" : "☆";
+    $("fav").setAttribute("aria-pressed", fav);
+    $("fav").setAttribute("aria-label", fav ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen");
+    $("trv").textContent = "Ton " + (T.n > 0 ? "+" + T.n : T.n < 0 ? "−" + -T.n : "0");
+    $("trv").classList.toggle("on", !!T.n);
+    S.id = s.id;
+    $("pick").textContent = s.title;
+    $("v2").setAttribute("aria-pressed", S.variant === "orig");
+    $("v1").setAttribute("aria-pressed", S.variant === "flow");
+    $("fitw").setAttribute("aria-pressed", S.fit === "w");
+    $("fitp").setAttribute("aria-pressed", S.fit === "p");
+    $("fitgrp").hidden = S.variant !== "orig";
+    $("sizegrp").hidden = S.variant !== "flow";
+    $("speedv").textContent = S.speed;
+    const ids = S.list && LISTS.items[S.list], lp = ids ? ids.indexOf(s0.id) : -1;
+    const capoTxt = T.nc ? `<b>Ohne Capo</b> (Capo ${s0.capo} eingerechnet)` : `<b>${s0.capo ? "Capo " + s0.capo : "Ohne Capo"}</b>`;
+    const capoBtn = s0.capo ? `<button class="mini" id="nocapo">${T.nc ? "Mit Capo spielen" : "Ohne Capo spielen"}</button>` : "";
+    const tip = T.n > 0 && !T.nc && s0.capo + T.n <= 11 ? ` <span>(gleicher Klang: Originalgriffe mit Capo ${s0.capo + T.n})</span>` : "";
+    const bits = [
+      capoTxt + capoBtn,
+      s0.key ? `Tonart ${trKey(s0.key, k)}${!T.nc && s0.sounds ? ` (klingt ${trKey(s0.sounds, T.n)})` : ""}` : "",
+      T.n ? `<b>transponiert ${T.n > 0 ? "+" : "−"}${Math.abs(T.n)} Halbt${Math.abs(T.n) === 1 ? "on" : "öne"}</b>${tip}` : "",
+      `<b>${DIFF[dd.diff] || ""}</b>${dd.barre.length || dd.special.length ? ` (${[dd.barre.length ? "Barré: " + dd.barre.join(", ") : "", dd.special.length ? "Spezial: " + dd.special.join(", ") : ""].filter(Boolean).join(" · ")})` : ""}`,
+      lp >= 0 ? `Liste „${esc(S.list)}“ ${lp + 1} / ${ids.length}` : `${S.idx + 1} / ${SONGS.length}`
+    ].filter(Boolean);
+    const tags = [s.mood.map((m) => MOOD[m]).join(", "), s.occ.map((o) => OCC[o]).join(", "), GENRE[s.genre], yearTxt(s) ? "Erscheinungsjahr " + yearTxt(s) : "", LANG[s.lang], s.x ? "nicht jugendfrei" : ""].filter(Boolean);
+    let ih = bits.join(" · ") + `<div class="tags">${tags.join(" · ")}${s.src ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">Quelle</a>` : ""}${s.unsure ? ' · <span class="warn">Einordnung unsicher</span>' : ""}</div>`;
+    if (s.issues.length) ih += `<details><summary>${s.issues.length} Hinweis${s.issues.length > 1 ? "e" : ""} zur Word-Datei</summary><ul>${s.issues.map((i) => `<li>${esc(i.m)}</li>`).join("")}</ul></details>`;
+    $("info").innerHTML = ih;
+    if ($("nocapo")) $("nocapo").onclick = () => {
+      const o = __spreadValues({}, trOf(s0));
+      o.nc = !o.nc;
+      setTr2(s0, o);
+      render2();
+    };
+    $("view").classList.toggle("pagefit", S.variant === "orig" && S.fit === "p");
+    $("view").innerHTML = S.variant === "orig" ? renderOrig2(s) : renderFlow2(s);
+    if (S.variant === "orig") fitOrig2();
+    else fitTabs2();
+    save();
+  }, drawFilters2 = function() {
+    $("fchips").innerHTML = GROUPS.map((g) => `${g.t ? `<div class="fl">${g.t}</div>` : ""}<div class="fg">${Object.entries(g.o).map(([v, l]) => {
+      const on = g.flag ? F[g.k] : g.multi ? F[g.k].has(v) : F[g.k] === v;
+      return `<button class="chip" data-g="${g.k}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+    }).join("")}</div>`).join("");
+    const n = GROUPS.reduce((a, g) => a + (g.flag ? +F[g.k] : g.multi ? F[g.k].size : +(F[g.k] !== "")), 0) + (F.y1 || F.y2 ? 1 : 0);
+    $("ftog").textContent = n ? `Filter (${n})` : "Filter";
+    $("ftog").classList.toggle("act", n > 0);
+    $("freset").hidden = !n;
+  }, filtered2 = function() {
+    const q = N($("q").value);
+    const any = (set, arr) => !set.size || arr.some((v) => set.has(v));
+    const ok = (s) => (!F.lang || (F.lang === "x" ? !["de", "en"].includes(s.lang) : s.lang === F.lang)) && (F.capo === "" || F.capo === "1" === !!s.capo) && (!F.iss || s.issues.length) && (!F.diff || String(s.diff) === F.diff) && (!F.fam || !s.x) && any(F.mood, s.mood) && any(F.occ, s.occ) && any(F.genre, [s.genre]) && any(F.dec, [decOf(s.year)]) && (!F.y1 || s.year && s.year >= F.y1) && (!F.y2 || s.year && s.year <= F.y2);
+    const base = S.list && LISTS.items[S.list] ? LISTS.items[S.list].filter((id) => id in IX).map((id) => [SONGS[IX[id]], IX[id]]) : SONGS.map((s, k) => [s, k]);
+    const pool = base.filter(([s]) => ok(s));
+    if (F.sort === "y") pool.sort((a, b) => (a[0].year || 9999) - (b[0].year || 9999) || a[1] - b[1]);
+    if (!q) return pool.map(([s, k]) => ({ k }));
+    const words = q.split(" ");
+    const inT = pool.filter(([s]) => words.every((w) => s._t.includes(w))).map(([s, k]) => ({ k }));
+    const inL = q.length < 3 ? [] : pool.filter(([s]) => !words.every((w) => s._t.includes(w)) && s._l.includes(q)).map(([s, k]) => {
+      const line = s._lines.find((l) => N(l).includes(q)) || "";
+      return { k, hit: line.trim() };
+    });
+    return inT.concat(inL);
+  }, drawList2 = function() {
+    shown = filtered2();
+    $("cnt").textContent = `${shown.length} Lied${shown.length === 1 ? "" : "er"}`;
+    $("list").innerHTML = shown.map(({ k, hit }) => {
+      const s = SONGS[k];
+      const m = [DIFF[s.diff], s.capo ? "Capo " + s.capo : "", s.mood.map((x) => MOOD[x]).join(", "), GENRE[s.genre], yearTxt(s), s.issues.length ? `<span class="warn">${s.issues.length} Hinweis${s.issues.length > 1 ? "e" : ""}</span>` : ""].filter(Boolean).join(" · ");
+      const ord = S.list ? `<span class="ord"><button data-mv="-1" data-id="${esc(s.id)}" aria-label="Nach oben">↑</button><button data-mv="1" data-id="${esc(s.id)}" aria-label="Nach unten">↓</button><button data-rm="${esc(s.id)}" aria-label="Aus der Liste entfernen">✕</button></span>` : "";
+      return `<li><button data-k="${k}" aria-current="${k === S.idx}"><span class="t">${inList("Favoriten", s.id) ? "★ " : ""}${esc(s.title)}</span><span class="m">${m}</span>${hit ? `<span class="hit">„${esc(hit)}“</span>` : ""}</button>${ord}</li>`;
+    }).join("");
+    if (S.list && !(LISTS.items[S.list] || []).length) $("list").innerHTML = `<li class="empty">Diese Liste ist noch leer. Öffne ein Lied und tippe oben auf ${S.list === "Favoriten" ? "☆" : "„Listen“"}, um es hinzuzufügen.</li>`;
+  }, openPicker2 = function() {
+    stop2();
+    $("picker").hidden = false;
+    drawLRow2();
+    drawBk2();
+    document.body.style.overflow = "hidden";
+    drawList2();
+    $("q").focus();
+    const c = $("list").querySelector("[aria-current=true]");
+    c && c.scrollIntoView({ block: "center" });
+  }, closePicker2 = function() {
+    $("picker").hidden = true;
+    document.body.style.overflow = "";
+  }, drawLRow2 = function() {
+    const cur = S.list && LISTS.items[S.list] ? S.list : (S.list = "", "");
+    if (lrowMode === "ren") {
+      $("lrow").innerHTML = `<input id="lren" type="text" value="${esc(cur)}" maxlength="40" aria-label="Neuer Name"><button id="lrenok">OK</button><button id="lrenno">Abbrechen</button>`;
+      $("lren").focus();
+      $("lren").select();
+      return;
+    }
+    let h = `<button class="chip" data-l="" aria-pressed="${!cur}">Alle Lieder</button>` + LISTS.order.map((n) => `<button class="chip" data-l="${esc(n)}" aria-pressed="${n === cur}">${n === "Favoriten" ? "★ " : ""}${esc(n)} (${(LISTS.items[n] || []).length})</button>`).join("");
+    if (cur && cur !== "Favoriten") h += lrowMode === "del" ? `<button id="ldelok" class="chip" style="color:var(--accent);border-color:var(--accent)">„${esc(cur)}“ wirklich löschen?</button><button id="ldelno" class="chip">Nein</button>` : `<button id="lren1" class="chip">Umbenennen</button><button id="ldel1" class="chip">Löschen</button>`;
+    $("lrow").innerHTML = h;
+  }, renameList2 = function() {
+    const nn = $("lren").value.trim().slice(0, 40), old = S.list;
+    if (nn && nn !== old && !LISTS.items[nn]) {
+      LISTS.items[nn] = LISTS.items[old];
+      delete LISTS.items[old];
+      LISTS.order = LISTS.order.map((n) => n === old ? nn : n);
+      S.list = nn;
+      saveL();
+      save();
+    }
+    lrowMode = "";
+    drawLRow2();
+    render2();
+  }, drawLDlg2 = function() {
+    const s = SONGS[S.idx];
+    $("ldtitle").textContent = s.title;
+    $("ldchips").innerHTML = LISTS.order.map((n) => `<button class="chip" data-n="${esc(n)}" aria-pressed="${inList(n, s.id)}">${n === "Favoriten" ? "★ " : ""}${esc(n)}</button>`).join("");
+  }, addList2 = function() {
+    const n = $("lnew").value.trim().slice(0, 40);
+    if (!n) return;
+    if (!LISTS.items[n]) {
+      LISTS.items[n] = [];
+      LISTS.order.push(n);
+    }
+    if (!inList(n, SONGS[S.idx].id)) LISTS.items[n].push(SONGS[S.idx].id);
+    saveL();
+    $("lnew").value = "";
+    drawLDlg2();
+  }, tick2 = function(t) {
+    if (!playing) return;
+    const dt = last ? (t - last) / 1e3 : 0;
+    last = t;
+    acc += dt * S.speed * 8;
+    const px = Math.floor(acc);
+    if (px) {
+      acc -= px;
+      scrollBy(0, px);
+    }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) return stop2();
+    requestAnimationFrame(tick2);
+  }, runXml2 = function(t, f, base) {
+    const sz = Math.round((f.sz || base) * 2);
+    const pr = FONT + (f.b ? "<w:b/>" : "") + (f.i ? "<w:i/>" : "") + (f.u ? '<w:u w:val="single"/>' : "") + (f.hl ? '<w:highlight w:val="yellow"/>' : "") + `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>` + (f.sup ? '<w:vertAlign w:val="superscript"/>' : "");
+    return `<w:r><w:rPr>${pr}</w:rPr><w:t xml:space="preserve">${xesc(t)}</w:t></w:r>`;
+  }, docXml2 = function(s) {
+    const base = s.base || 12;
+    let maxW = 0, hgt = 0;
+    const ps = s.lines.map((L) => {
+      let w = 0, mx = L.r.length ? 0 : base;
+      for (const [t, f] of L.r) {
+        w += t.length * 0.6 * (f.sz || base);
+        mx = Math.max(mx, f.sz || base);
+      }
+      if (w <= 580) maxW = Math.max(maxW, w);
+      hgt += mx * 1.14 * Math.max(1, Math.ceil(w / 540));
+      if (!L.r.length) return `<w:p><w:pPr><w:rPr><w:sz w:val="${Math.round(base * 2)}"/></w:rPr></w:pPr></w:p>`;
+      return "<w:p>" + L.r.map(([t, f]) => runXml2(t, f, base)).join("") + "</w:p>";
+    }).join("");
+    const needW = Math.ceil(maxW * 20) + 40;
+    const right = Math.max(26, Math.min(1417, 11906 - 1417 - needW));
+    const left = 11906 - 1417 - right >= needW ? 1417 : Math.max(284, 11906 - right - needW);
+    const need = Math.ceil(hgt * 20 + base * 40);
+    const bottom = 16838 - 1417 - 567 >= need ? 567 : 0;
+    const top = 16838 - 1417 - bottom >= need ? 1417 : Math.max(284, 16838 - bottom - need);
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${ps}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${top}" w:right="${right}" w:bottom="${bottom}" w:left="${left}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  }, bkChanges2 = function() {
+    if (!BK || !BK.h) return null;
+    let n = 0;
+    const seen = /* @__PURE__ */ new Set();
+    for (const s of SONGS) {
+      seen.add(s.id);
+      if (BK.h[s.id] !== songHash(s)) n++;
+    }
+    for (const id in BK.h) if (!seen.has(id)) n++;
+    return { songs: n, lists: BK.l !== listHash() };
+  }, drawBk2 = function() {
+    if (!SONGS.length) return;
+    const c = bkChanges2(), due = !c || c.songs > 0 || c.lists;
+    const n = c ? c.songs + (c.lists ? 1 : 0) : 0;
+    $("bk").classList.toggle("due", due);
+    $("bk").textContent = !c ? "Backup ●" : n ? `Backup (${n})` : "Backup";
+    $("bk").setAttribute("aria-label", !c ? "Backup – noch keins gemacht" : n ? `Backup – ${n} Änderungen seit dem letzten Backup` : "Backup – alles gesichert");
+    let t;
+    if (!c) t = "Auf diesem Gerät wurde noch kein Backup gemacht.";
     else {
-      const res = await fetch('songs.json');
-      const total = +res.headers.get('Content-Length') || 0;
-      const rd = res.body.getReader(); const parts = []; let got = 0;
-      for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length;
-        prog(`Lieder werden geladen … ${Math.round(got/1024)} KB` + (total ? ` von ${Math.round(total/1024)} KB` : '')); }
-      list = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+      const when = new Date(BK.at).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+      const parts = [];
+      if (c.songs) parts.push(c.songs === 1 ? "1 Lied geändert" : `${c.songs} Lieder geändert`);
+      if (c.lists) parts.push("Listen oder Transponierungen geändert");
+      t = parts.length ? `${parts.join(", ")} seit dem letzten Backup am ${when}.` : `Alles gesichert – letztes Backup am ${when}.`;
     }
-  } catch (e) { $('view').innerHTML = '<p>' + esc((e && e.userMessage) || 'Die Lieder konnten nicht geladen werden. Bitte Seite neu laden.') + '</p>'; return; }
-  if (!list || !list.length) { $('view').innerHTML = '<p>Keine Lieder gefunden.</p>'; return; }
-  prep(list);
-  const k = SONGS.findIndex(s => s.id === S.id);
-  S.idx = k >= 0 ? k : 0;
-  render(); drawBk(); HK().ready?.();
-})();
+    $("bkstat").textContent = t;
+  }, start2 = function() {
+    playing = true;
+    last = 0;
+    acc = 0;
+    $("play").textContent = "❚❚ Pause";
+    $("fab").textContent = "❚❚";
+    wake();
+    requestAnimationFrame(tick2);
+  }, stop2 = function() {
+    playing = false;
+    $("play").textContent = "▶ Scroll";
+    $("fab").textContent = "▶";
+  }, prep2 = function(list) {
+    for (const s of list) {
+      s._t = N(s.title + " " + (s.mood || []).map((m) => MOOD[m]).join(" ") + " " + (s.occ || []).map((o) => OCC[o]).join(" ") + " " + (GENRE[s.genre] || ""));
+      s._lines = s.lines.filter((L) => L.t === "lyric").map(lineText);
+      s._l = N(s._lines.join(" "));
+    }
+    SONGS = list;
+    IX = {};
+    SONGS.forEach((s, i) => IX[s.id] = i);
+  };
+  var runHTML = runHTML2, charsHTML = charsHTML2, renderOrig = renderOrig2, fitOrig = fitOrig2, pairHTML = pairHTML2, renderFlow = renderFlow2, fitTabs = fitTabs2, shiftNote = shiftNote2, trLine = trLine2, stripCapo = stripCapo2, setTr = setTr2, parseChord = parseChord2, diffOf = diffOf2, toggleIn = toggleIn2, render = render2, drawFilters = drawFilters2, filtered = filtered2, drawList = drawList2, openPicker = openPicker2, closePicker = closePicker2, drawLRow = drawLRow2, renameList = renameList2, drawLDlg = drawLDlg2, addList = addList2, tick = tick2, runXml = runXml2, docXml = docXml2, bkChanges = bkChanges2, drawBk = drawBk2, start = start2, stop = stop2, prep = prep2;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  let SONGS = [];
+  const HK = () => window.SONGBOOK_HOOKS || {};
+  let S = { id: "", idx: 0, variant: "orig", fit: "w", size: 0, speed: 3, list: "", tr: {} };
+  try {
+    Object.assign(S, JSON.parse(localStorage.getItem("songbook-test") || "{}"));
+  } catch (e) {
+  }
+  const save = () => {
+    try {
+      localStorage.setItem("songbook-test", JSON.stringify(S));
+    } catch (e) {
+    }
+  };
+  if (!S.tr || typeof S.tr !== "object") S.tr = {};
+  if (!S.size) S.size = Math.round(Math.min(22, Math.max(17, innerWidth / 42)));
+  const cls = (f) => [f.b && "b", f.i && "i", f.u && "u", f.hl && "hl"].filter(Boolean).join(" ");
+  const runsHTML = (r, base) => r.map(([t, f]) => runHTML2(t, f, base)).join("");
+  const lineText = (L) => L.r.map((x) => x[0]).join("");
+  const chars = (r) => {
+    const a = [];
+    for (const [t, f] of r) for (const c of t) a.push([c, f]);
+    return a;
+  };
+  const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "H"];
+  const NIDX = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, A: 9, "A#": 10, H: 11, B: 10 };
+  const CHORD_OK = /^[A-Ha-h]#?(?:[mM]?\d*|add\d+|sus\d*|dim|aug|\+|°|\d+|\(\d+\)|~|M\d+)*(?:\/[A-Ha-h]#?|\/\d+)?~?$/;
+  const trChord = (c, k) => c.replace(/^[A-Ha-h]#?/, (m) => shiftNote2(m, k)).replace(/\/([A-Ha-h]#?)/, (m, b) => "/" + shiftNote2(b, k));
+  const trToken = (tok, k) => tok.split(/([|()\-\u2013*,])/).map((p) => p && CHORD_OK.test(p) ? trChord(p, k) : p).join("");
+  const trKey = (key, k) => key ? key.replace(/^[A-Ha-h]#?/, (m) => shiftNote2(m, k)) : key;
+  const trOf = (s) => S.tr[s.id] || { n: 0, nc: false };
+  const shiftOf = (s) => {
+    const T = trOf(s);
+    return T.n + (T.nc ? s.capo : 0);
+  };
+  let LISTS = { order: ["Favoriten"], items: { Favoriten: [] } };
+  try {
+    const x = JSON.parse(localStorage.getItem("songbook-lists") || "null");
+    if (x && Array.isArray(x.order) && x.items) LISTS = x;
+  } catch (e) {
+  }
+  if (!LISTS.items.Favoriten) {
+    LISTS.items.Favoriten = [];
+    LISTS.order.unshift("Favoriten");
+  }
+  const saveL = (quiet) => {
+    var _a, _b;
+    try {
+      localStorage.setItem("songbook-lists", JSON.stringify(LISTS));
+    } catch (e) {
+    }
+    if (!quiet) (_b = (_a = HK()).lists) == null ? void 0 : _b.call(_a, LISTS);
+  };
+  const inList = (n, id) => (LISTS.items[n] || []).includes(id);
+  let IX = {};
+  const LANG = { de: "Deutsch", en: "Englisch", it: "Italienisch", es: "Spanisch", "?": "Sonstige" };
+  const MOOD = { F: "fröhlich", R: "ruhig", M: "melancholisch", L: "romantisch", K: "rockig", N: "nachdenklich", S: "lustig" };
+  const OCC = { l: "Lagerfeuer", p: "Party", s: "Sommer & Urlaub", w: "Winter & Weihnachten", k: "Karneval", c: "Kinder" };
+  const GENRE = { pop: "Pop", rock: "Rock", punk: "Punk", metal: "Metal", schlager: "Schlager", lieder: "Liedermacher", folk: "Folk & Traditional", country: "Country", dance: "Dance", soul: "Soul & Oldies", hiphop: "Hip-Hop", musical: "Musical & Film", kinder: "Kinderlied" };
+  const DIFF = { 1: "leicht", 2: "mittel", 3: "schwer" };
+  const DEC = { a: "vor 1970", b: "70er", c: "80er", d: "90er", e: "2000er", f: "ab 2010" };
+  const yearTxt = (s) => s.year ? String(s.year) : s.trad ? "traditionell" : s.unreleased ? "unveröffentlicht" : "";
+  const decOf = (y) => !y ? "" : y < 1970 ? "a" : y < 1980 ? "b" : y < 1990 ? "c" : y < 2e3 ? "d" : y < 2010 ? "e" : "f";
+  const go = (d) => {
+    const ids = S.list && (LISTS.items[S.list] || []).filter((id) => id in IX);
+    if (ids && ids.length) {
+      let p = ids.indexOf(SONGS[S.idx].id);
+      p = p < 0 ? d > 0 ? 0 : ids.length - 1 : (p + d + ids.length) % ids.length;
+      S.idx = IX[ids[p]];
+    } else S.idx += d;
+    stop2();
+    scrollTo(0, 0);
+    render2();
+  };
+  const show = (k) => {
+    S.idx = k;
+    closePicker2();
+    stop2();
+    scrollTo(0, 0);
+    render2();
+  };
+  const N = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'`´]/g, "").replace(/[^a-z0-9ß]+/g, " ").trim();
+  const F = { lang: "", capo: "", diff: "", iss: false, fam: false, mood: /* @__PURE__ */ new Set(), occ: /* @__PURE__ */ new Set(), genre: /* @__PURE__ */ new Set(), dec: /* @__PURE__ */ new Set(), y1: 0, y2: 0, sort: "t" };
+  const GROUPS = [
+    { k: "mood", t: "Stimmung", o: MOOD, multi: true },
+    { k: "occ", t: "Anlass", o: OCC, multi: true },
+    { k: "diff", t: "Schwierigkeit", o: DIFF },
+    { k: "genre", t: "Genre", o: GENRE, multi: true },
+    { k: "lang", t: "Sprache", o: { de: "Deutsch", en: "Englisch", x: "Andere" } },
+    { k: "capo", t: "Capo", o: { 1: "mit Capo", 0: "ohne Capo" } },
+    { k: "fam", t: "Sonstiges", o: { fam: "familientauglich" }, flag: true },
+    { k: "iss", t: "", o: { iss: "nur mit Hinweisen" }, flag: true },
+    { k: "dec", t: "Jahrzehnt", o: DEC, multi: true }
+  ];
+  const yearIn = () => {
+    const a = parseInt($("y1").value) || 0, b = parseInt($("y2").value) || 0;
+    F.y1 = a >= 1e3 ? a : 0;
+    F.y2 = b >= 1e3 ? b : 0;
+    drawFilters2();
+    drawList2();
+  };
+  $("y1").oninput = $("y2").oninput = yearIn;
+  document.querySelectorAll("[data-sort]").forEach((b) => b.onclick = () => {
+    F.sort = b.dataset.sort;
+    document.querySelectorAll("[data-sort]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    drawList2();
+  });
+  $("fchips").onclick = (e) => {
+    const b = e.target.closest("[data-g]");
+    if (!b) return;
+    const g = GROUPS.find((x) => x.k === b.dataset.g), v = b.dataset.v;
+    if (g.flag) F[g.k] = !F[g.k];
+    else if (g.multi) F[g.k].has(v) ? F[g.k].delete(v) : F[g.k].add(v);
+    else F[g.k] = F[g.k] === v ? "" : v;
+    drawFilters2();
+    drawList2();
+  };
+  $("ftog").onclick = () => {
+    const o = $("fbox").hidden;
+    $("fbox").hidden = !o;
+    $("ftog").setAttribute("aria-expanded", o);
+  };
+  $("freset").onclick = () => {
+    Object.assign(F, { lang: "", capo: "", diff: "", iss: false, fam: false, y1: 0, y2: 0 });
+    $("y1").value = $("y2").value = "";
+    ["mood", "occ", "genre", "dec"].forEach((k) => F[k].clear());
+    drawFilters2();
+    drawList2();
+  };
+  let shown = [];
+  $("pick").onclick = openPicker2;
+  $("close").onclick = closePicker2;
+  $("q").oninput = drawList2;
+  $("q").onkeydown = (e) => {
+    if (e.key === "Enter" && shown[0]) show(shown[0].k);
+  };
+  $("list").onclick = (e) => {
+    const mv = e.target.closest("[data-mv]"), rm = e.target.closest("[data-rm]");
+    if (mv || rm) {
+      const a = LISTS.items[S.list];
+      if (!a) return;
+      if (rm) {
+        a.splice(a.indexOf(rm.dataset.rm), 1);
+      } else {
+        const i = a.indexOf(mv.dataset.id), j = i + +mv.dataset.mv;
+        if (j >= 0 && j < a.length) [a[i], a[j]] = [a[j], a[i]];
+      }
+      saveL();
+      drawLRow2();
+      drawList2();
+      const again = $("list").querySelector(`[data-id="${CSS.escape((mv || rm).dataset.id || "")}"][data-mv="${mv ? mv.dataset.mv : ""}"]`);
+      again && again.focus();
+      return;
+    }
+    const b = e.target.closest("button[data-k]");
+    if (b) show(+b.dataset.k);
+  };
+  let lrowMode = "";
+  $("lrow").onclick = (e) => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.l !== void 0) {
+      S.list = t.dataset.l;
+      lrowMode = "";
+      save();
+      drawLRow2();
+      drawList2();
+      render2();
+      return;
+    }
+    if (t.id === "lren1") lrowMode = "ren";
+    else if (t.id === "ldel1") lrowMode = "del";
+    else if (t.id === "ldelno" || t.id === "lrenno") lrowMode = "";
+    else if (t.id === "ldelok") {
+      LISTS.order = LISTS.order.filter((n) => n !== S.list);
+      delete LISTS.items[S.list];
+      S.list = "";
+      saveL();
+      save();
+      lrowMode = "";
+      drawList2();
+      render2();
+    } else if (t.id === "lrenok") {
+      renameList2();
+      return;
+    }
+    drawLRow2();
+  };
+  $("lrow").onkeydown = (e) => {
+    if (e.target.id === "lren") {
+      if (e.key === "Enter") renameList2();
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        lrowMode = "";
+        drawLRow2();
+      }
+    }
+  };
+  $("lists").onclick = () => {
+    stop2();
+    drawLDlg2();
+    $("lmsg").textContent = "";
+    $("ldlg").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("ldchips").querySelector("button").focus();
+  };
+  const closeLDlg = () => {
+    $("ldlg").hidden = true;
+    document.body.style.overflow = "";
+    render2();
+    $("lists").focus();
+  };
+  $("ldclose").onclick = closeLDlg;
+  $("ldlg").onclick = (e) => {
+    if (e.target === $("ldlg")) closeLDlg();
+  };
+  $("ldchips").onclick = (e) => {
+    const b = e.target.closest("[data-n]");
+    if (!b) return;
+    toggleIn2(b.dataset.n, SONGS[S.idx].id);
+    drawLDlg2();
+    $("ldchips").querySelector(`[data-n="${CSS.escape(b.dataset.n)}"]`).focus();
+  };
+  $("ladd").onclick = addList2;
+  $("lnew").onkeydown = (e) => {
+    if (e.key === "Enter") addList2();
+  };
+  $("lexp").onclick = () => {
+    $("lcode").value = JSON.stringify(LISTS);
+    $("lcode").select();
+    $("lmsg").textContent = "Code markiert – jetzt kopieren.";
+    try {
+      navigator.clipboard.writeText($("lcode").value).then(() => $("lmsg").textContent = "Code in die Zwischenablage kopiert.", () => {
+      });
+    } catch (e) {
+    }
+  };
+  $("limp").onclick = () => {
+    let x;
+    try {
+      x = JSON.parse($("lcode").value);
+    } catch (e) {
+    }
+    if (!x || !Array.isArray(x.order) || !x.items) {
+      $("lmsg").textContent = "Das ist kein gültiger Listen-Code.";
+      return;
+    }
+    let n = 0;
+    for (const name of x.order) {
+      const src = x.items[name];
+      if (typeof name !== "string" || !Array.isArray(src)) continue;
+      if (!LISTS.items[name]) {
+        LISTS.items[name] = [];
+        LISTS.order.push(name);
+      }
+      for (const id of src) if (typeof id === "string" && !LISTS.items[name].includes(id)) {
+        LISTS.items[name].push(id);
+        n++;
+      }
+    }
+    saveL();
+    drawLDlg2();
+    $("lmsg").textContent = `Übernommen: ${n} Einträge ergänzt.`;
+  };
+  $("fav").onclick = () => {
+    toggleIn2("Favoriten", SONGS[S.idx].id);
+    render2();
+  };
+  const trBy = (d) => {
+    const s = SONGS[S.idx], o = __spreadValues({}, trOf(s));
+    o.n += d;
+    setTr2(s, o);
+    render2();
+  };
+  $("trdn").onclick = () => trBy(-1);
+  $("trup").onclick = () => trBy(1);
+  $("trv").onclick = () => {
+    const s = SONGS[S.idx];
+    setTr2(s, { n: 0, nc: trOf(s).nc });
+    render2();
+  };
+  drawFilters2();
+  $("rand").onclick = () => {
+    const f = filtered2();
+    if (f.length) show(f[Math.floor(Math.random() * f.length)].k);
+  };
+  $("prev").onclick = () => go(-1);
+  $("next").onclick = () => go(1);
+  $("v2").onclick = () => {
+    S.variant = "orig";
+    render2();
+  };
+  $("v1").onclick = () => {
+    S.variant = "flow";
+    render2();
+  };
+  $("fitw").onclick = () => {
+    S.fit = "w";
+    render2();
+  };
+  $("fitp").onclick = () => {
+    S.fit = "p";
+    render2();
+  };
+  $("smaller").onclick = () => {
+    S.size = Math.max(11, S.size - 1);
+    render2();
+  };
+  $("bigger").onclick = () => {
+    S.size = Math.min(40, S.size + 1);
+    render2();
+  };
+  let playing = false, last = 0, acc = 0, lock = null;
+  async function wake() {
+    try {
+      if (!lock && navigator.wakeLock) {
+        lock = await navigator.wakeLock.request("screen");
+        lock.addEventListener("release", () => lock = null);
+      }
+    } catch (e) {
+    }
+  }
+  const CRC = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  const crc32 = (b) => {
+    let c = 4294967295;
+    for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ c >>> 8;
+    return (c ^ 4294967295) >>> 0;
+  };
+  const enc = new TextEncoder();
+  async function deflate(u8) {
+    if (typeof CompressionStream === "undefined") return null;
+    try {
+      return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+    } catch (e) {
+      return null;
+    }
+  }
+  async function makeZip(files, compress) {
+    const parts = [], cd = [];
+    let off = 0;
+    const d = /* @__PURE__ */ new Date(), dt = (d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1) & 65535, dd = (d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate()) & 65535;
+    for (const f of files) {
+      const nm = enc.encode(f.name), crc = crc32(f.data);
+      let body = f.data, meth = 0;
+      if (compress) {
+        const z = await deflate(f.data);
+        if (z && z.length < f.data.length) {
+          body = z;
+          meth = 8;
+        }
+      }
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 67324752, true);
+      h.setUint16(4, 20, true);
+      h.setUint16(6, 2048, true);
+      h.setUint16(8, meth, true);
+      h.setUint16(10, dt, true);
+      h.setUint16(12, dd, true);
+      h.setUint32(14, crc, true);
+      h.setUint32(18, body.length, true);
+      h.setUint32(22, f.data.length, true);
+      h.setUint16(26, nm.length, true);
+      h.setUint16(28, 0, true);
+      parts.push(h, nm, body);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 33639248, true);
+      c.setUint16(4, 20, true);
+      c.setUint16(6, 20, true);
+      c.setUint16(8, 2048, true);
+      c.setUint16(10, meth, true);
+      c.setUint16(12, dt, true);
+      c.setUint16(14, dd, true);
+      c.setUint32(16, crc, true);
+      c.setUint32(20, body.length, true);
+      c.setUint32(24, f.data.length, true);
+      c.setUint16(28, nm.length, true);
+      c.setUint32(42, off, true);
+      cd.push(c, nm);
+      off += 30 + nm.length + body.length;
+    }
+    const cdSize = cd.reduce((a, x) => a + x.byteLength, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 101010256, true);
+    e.setUint16(8, files.length, true);
+    e.setUint16(10, files.length, true);
+    e.setUint32(12, cdSize, true);
+    e.setUint32(16, off, true);
+    return new Blob([...parts, ...cd, e], { type: "application/zip" });
+  }
+  const xesc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const DOCX_CT = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+  const DOCX_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  const DOC_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const FONT = '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>';
+  const stylesXml = (base) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>${FONT}<w:sz w:val="${Math.round(base * 2)}"/><w:szCs w:val="${Math.round(base * 2)}"/><w:lang w:val="de-DE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
+  async function songDocx(s) {
+    return new Uint8Array(await (await makeZip([
+      { name: "[Content_Types].xml", data: enc.encode(DOCX_CT) },
+      { name: "_rels/.rels", data: enc.encode(DOCX_RELS) },
+      { name: "word/_rels/document.xml.rels", data: enc.encode(DOC_RELS) },
+      { name: "word/document.xml", data: enc.encode(docXml2(s)) },
+      { name: "word/styles.xml", data: enc.encode(stylesXml(s.base || 12)) }
+    ], true)).arrayBuffer());
+  }
+  const cleanSong = (s) => {
+    const o = {};
+    for (const k in s) if (k[0] !== "_") o[k] = s[k];
+    return o;
+  };
+  const fname = (s) => s.id.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").trim() || "Lied";
+  const today = () => {
+    const d = /* @__PURE__ */ new Date(), p = (n) => String(n).padStart(2, "0");
+    return `${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+  };
+  const bkName = () => `${today()}_Backup_Songbook`;
+  async function buildBackup(onProg) {
+    const dir = `${bkName()}/`, files = [], used = /* @__PURE__ */ new Set();
+    for (let i = 0; i < SONGS.length; i++) {
+      let n = fname(SONGS[i]);
+      while (used.has(n.toLowerCase())) n += "_";
+      used.add(n.toLowerCase());
+      files.push({ name: dir + "Lieder/" + n + ".docx", data: await songDocx(SONGS[i]) });
+      if (i % 20 === 0) {
+        onProg && onProg(i / SONGS.length);
+        await new Promise((r) => setTimeout(r));
+      }
+    }
+    const data = { format: "songbook-backup", version: 1, erstellt: (/* @__PURE__ */ new Date()).toISOString(), lieder: SONGS.map(cleanSong), listen: LISTS, transponierung: S.tr || {} };
+    files.push({ name: dir + "songbook-daten.json", data: enc.encode(JSON.stringify(data)) });
+    onProg && onProg(1);
+    return { blob: await makeZip(files, false), name: `${bkName()}.zip` };
+  }
+  window.__songbookBackup = { buildBackup, songDocx, docXml: docXml2 };
+  const fnv = (t) => {
+    let h = 2166136261;
+    for (let i = 0; i < t.length; i++) {
+      h ^= t.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  };
+  const songHash = (s) => fnv(JSON.stringify(cleanSong(s)));
+  const listHash = () => fnv(JSON.stringify(LISTS) + JSON.stringify(S.tr || {}));
+  let BK = null;
+  try {
+    BK = JSON.parse(localStorage.getItem("songbook-backup") || "null");
+  } catch (e) {
+  }
+  let DL = null;
+  const dlReady = (async () => {
+    var _a;
+    try {
+      DL = ((_a = window.claude) == null ? void 0 : _a.use) ? await window.claude.use("downloads") : null;
+    } catch (e) {
+      DL = null;
+    }
+    if (!DL && !window.claude) DL = { save: async ({ filename, data }) => {
+      const u = URL.createObjectURL(data), a = document.createElement("a");
+      a.href = u;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 6e4);
+      return { status: "saved" };
+    } };
+  })();
+  $("bk").onclick = () => {
+    drawBk2();
+    $("bkmsg").textContent = "";
+    $("bkdlg").hidden = false;
+    $("bkgo").focus();
+  };
+  const closeBk = () => {
+    $("bkdlg").hidden = true;
+    $("bk").focus();
+  };
+  $("bkclose").onclick = closeBk;
+  $("bkdlg").onclick = (e) => {
+    if (e.target === $("bkdlg")) closeBk();
+  };
+  $("bkgo").onclick = async () => {
+    const b = $("bkgo");
+    b.disabled = true;
+    $("bkprog").hidden = false;
+    $("bkmsg").textContent = "Word-Dateien werden erstellt …";
+    try {
+      const { blob, name } = await buildBackup((p) => {
+        $("bkprog").value = p;
+        $("bkmsg").textContent = `Word-Dateien werden erstellt … ${Math.round(p * 100)} %`;
+      });
+      $("bkmsg").textContent = `Fertig (${(blob.size / 1048576).toFixed(1)} MB) – wird gespeichert …`;
+      await dlReady;
+      if (!DL) {
+        $("bkmsg").textContent = "Speichern ist in dieser Ansicht nicht möglich. Öffne die App im Browser auf claude.ai.";
+        return;
+      }
+      try {
+        await DL.save({ filename: name, data: blob });
+      } catch (e) {
+        const m = { declined: "Speichern abgebrochen – es wurde kein Backup gespeichert.", rate_limited: "Gerade läuft schon ein Speichern. Bitte gleich nochmal versuchen.", host_unavailable: "Diese App kann keine Dateien speichern. Bitte im Browser oder am Computer öffnen." };
+        $("bkmsg").textContent = m[e && e.code] || "Speichern hat nicht geklappt. Bitte nochmal versuchen.";
+        return;
+      }
+      BK = { at: (/* @__PURE__ */ new Date()).toISOString(), h: Object.fromEntries(SONGS.map((s) => [s.id, songHash(s)])), l: listHash() };
+      try {
+        localStorage.setItem("songbook-backup", JSON.stringify(BK));
+      } catch (e) {
+      }
+      drawBk2();
+      $("bkmsg").textContent = "Backup gespeichert.";
+    } catch (e) {
+      $("bkmsg").textContent = "Beim Erstellen ist ein Fehler aufgetreten.";
+    } finally {
+      b.disabled = false;
+      $("bkprog").hidden = true;
+    }
+  };
+  $("play").onclick = $("fab").onclick = () => playing ? stop2() : start2();
+  $("slower").onclick = () => {
+    S.speed = Math.max(1, S.speed - 1);
+    render2();
+  };
+  $("faster").onclick = () => {
+    S.speed = Math.min(15, S.speed + 1);
+    render2();
+  };
+  document.addEventListener("pointerdown", wake, { once: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && playing) wake();
+  });
+  addEventListener("keydown", (e) => {
+    if (!$("bkdlg").hidden) {
+      if (e.key === "Escape") closeBk();
+      return;
+    }
+    if (!$("ldlg").hidden) {
+      if (e.key === "Escape") closeLDlg();
+      return;
+    }
+    if (!$("picker").hidden) {
+      if (e.key === "Escape") closePicker2();
+      return;
+    }
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowRight") go(1);
+    else if (e.key === "ArrowLeft") go(-1);
+    else if (e.key === " ") {
+      e.preventDefault();
+      playing ? stop2() : start2();
+    }
+  });
+  new ResizeObserver(() => S.variant === "orig" ? fitOrig2() : fitTabs2()).observe($("view"));
+  document.fonts && document.fonts.ready.then(() => SONGS.length && (S.variant === "orig" ? fitOrig2() : fitTabs2()));
+  window.SONGBOOK_APP = {
+    get songs() {
+      return SONGS;
+    },
+    get lists() {
+      return LISTS;
+    },
+    get state() {
+      return S;
+    },
+    get current() {
+      return SONGS[S.idx];
+    },
+    setLists(x) {
+      if (x && Array.isArray(x.order) && x.items) {
+        LISTS = x;
+        if (!LISTS.items.Favoriten) {
+          LISTS.items.Favoriten = [];
+          LISTS.order.unshift("Favoriten");
+        }
+        saveL(true);
+        if (SONGS.length) render2();
+      }
+    },
+    setTrAll(x) {
+      S.tr = x && typeof x === "object" ? x : {};
+      save();
+      if (SONGS.length) render2();
+    },
+    replaceSongs(list, keepId) {
+      const id = keepId || (SONGS[S.idx] || {}).id;
+      prep2(list);
+      const k = SONGS.findIndex((s) => s.id === id);
+      S.idx = k >= 0 ? k : 0;
+      if (SONGS.length) render2();
+      drawBk2();
+    },
+    goTo(id) {
+      const k = IX[id];
+      if (k === void 0) return false;
+      S.idx = k;
+      S.list = "";
+      render2();
+      window.scrollTo({ top: 0 });
+      return true;
+    },
+    setTrFor(id, o) {
+      const s = SONGS[IX[id]];
+      if (s) {
+        setTr2(s, o);
+        render2();
+      }
+    },
+    render() {
+      SONGS.length && render2();
+    }
+  };
+  (async () => {
+    var _a, _b;
+    let list;
+    try {
+      const prog = (t) => {
+        $("view").firstElementChild && ($("view").firstElementChild.textContent = t);
+      };
+      if (window.SONGBOOK_SOURCE) list = await window.SONGBOOK_SOURCE.load(prog);
+      else {
+        const res = await fetch("songs.json");
+        const total = +res.headers.get("Content-Length") || 0;
+        const rd = res.body.getReader();
+        const parts = [];
+        let got = 0;
+        for (; ; ) {
+          const { done, value } = await rd.read();
+          if (done) break;
+          parts.push(value);
+          got += value.length;
+          prog(`Lieder werden geladen … ${Math.round(got / 1024)} KB` + (total ? ` von ${Math.round(total / 1024)} KB` : ""));
+        }
+        list = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+      }
+    } catch (e) {
+      $("view").innerHTML = "<p>" + esc(e && e.userMessage || "Die Lieder konnten nicht geladen werden. Bitte Seite neu laden.") + "</p>";
+      return;
+    }
+    if (!list || !list.length) {
+      $("view").innerHTML = "<p>Keine Lieder gefunden.</p>";
+      return;
+    }
+    prep2(list);
+    const k = SONGS.findIndex((s) => s.id === S.id);
+    S.idx = k >= 0 ? k : 0;
+    render2();
+    drawBk2();
+    (_b = (_a = HK()).ready) == null ? void 0 : _b.call(_a);
+  })();
 }
 </script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
