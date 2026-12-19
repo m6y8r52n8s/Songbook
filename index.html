@@ -210,11 +210,15 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 </div>
 <button id="fab" aria-label="Auto-Scroll starten oder anhalten">▶</button>
 
+<script src="supabase.js"></script>
+<script src="qrcode.js"></script>
+<script src="cloud.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let SONGS = [];
+const HK = () => window.SONGBOOK_HOOKS || {};
 let S = {id:'', idx:0, variant:'orig', fit:'w', size:0, speed:3, list:'', tr:{}};
 try { Object.assign(S, JSON.parse(localStorage.getItem('songbook-test')||'{}')); } catch(e) {}
 const save = () => { try { localStorage.setItem('songbook-test', JSON.stringify(S)); } catch(e) {} };
@@ -379,7 +383,7 @@ function stripCapo(L) {   // Capo-Hinweis wie "(Capo on 3rd fret)" aus dem Text 
   return {...L, r};
 }
 const trOf = s => S.tr[s.id] || {n:0, nc:false};
-function setTr(s, o) { o.n = ((o.n % 12) + 18) % 12 - 6 || 0; if (o.n === -6) o.n = 6; if (!o.n && !o.nc) delete S.tr[s.id]; else S.tr[s.id] = o; }
+function setTr(s, o) { o.n = ((o.n % 12) + 18) % 12 - 6 || 0; if (o.n === -6) o.n = 6; if (!o.n && !o.nc) delete S.tr[s.id]; else S.tr[s.id] = o; HK().tr?.(S.tr); }
 const shiftOf = s => { const T = trOf(s); return T.n + (T.nc ? s.capo : 0); };
 /* Schwierigkeit für transponierte Akkorde (wie bei der Auswertung der Word-Dateien) */
 function parseChord(tok) {
@@ -418,7 +422,7 @@ function diffOf(lines) {
 let LISTS = {order:['Favoriten'], items:{Favoriten:[]}};
 try { const x = JSON.parse(localStorage.getItem('songbook-lists') || 'null'); if (x && Array.isArray(x.order) && x.items) LISTS = x; } catch(e) {}
 if (!LISTS.items.Favoriten) { LISTS.items.Favoriten = []; LISTS.order.unshift('Favoriten'); }
-const saveL = () => { try { localStorage.setItem('songbook-lists', JSON.stringify(LISTS)); } catch(e) {} };
+const saveL = (quiet) => { try { localStorage.setItem('songbook-lists', JSON.stringify(LISTS)); } catch(e) {} if (!quiet) HK().lists?.(LISTS); };
 const inList = (n, id) => (LISTS.items[n] || []).includes(id);
 function toggleIn(n, id) { const a = LISTS.items[n] || (LISTS.items[n] = []); const i = a.indexOf(id); i >= 0 ? a.splice(i, 1) : a.push(id); saveL(); }
 let IX = {};
@@ -435,6 +439,7 @@ const decOf = y => !y ? '' : y < 1970 ? 'a' : y < 1980 ? 'b' : y < 1990 ? 'c' : 
 function render() {
   S.idx = (S.idx + SONGS.length) % SONGS.length;
   const s0 = SONGS[S.idx], T = trOf(s0), k = shiftOf(s0);
+  HK().song?.(s0, T);
   let lines0 = s0.lines;
   if (T.nc) lines0 = lines0.map(stripCapo).filter(Boolean).filter((L, i, A) => !(L.t === 'empty' && i && A[i-1].t === 'empty'));
   const s = (k || T.nc) ? {...s0, lines: k ? lines0.map(L => trLine(L, k)) : lines0} : s0;
@@ -816,24 +821,43 @@ addEventListener('keydown', e => {
 new ResizeObserver(() => S.variant === 'orig' ? fitOrig() : fitTabs()).observe($('view'));
 document.fonts && document.fonts.ready.then(() => SONGS.length && (S.variant === 'orig' ? fitOrig() : fitTabs()));
 
-(async () => {
-  try {
-    const res = await fetch('songs.json');
-    const total = +res.headers.get('Content-Length') || 0;
-    const rd = res.body.getReader(); const parts = []; let got = 0;
-    for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length;
-      $('view').firstElementChild.textContent = `Lieder werden geladen … ${Math.round(got/1024)} KB` + (total ? ` von ${Math.round(total/1024)} KB` : ''); }
-    SONGS = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
-  } catch (e) { $('view').innerHTML = '<p>Die Lieder konnten nicht geladen werden. Bitte Seite neu laden.</p>'; return; }
-  for (const s of SONGS) {
-    s._t = N(s.title + ' ' + s.mood.map(m=>MOOD[m]).join(' ') + ' ' + s.occ.map(o=>OCC[o]).join(' ') + ' ' + GENRE[s.genre]);
+function prep(list) {
+  for (const s of list) {
+    s._t = N(s.title + ' ' + (s.mood||[]).map(m=>MOOD[m]).join(' ') + ' ' + (s.occ||[]).map(o=>OCC[o]).join(' ') + ' ' + (GENRE[s.genre]||''));
     s._lines = s.lines.filter(L => L.t === 'lyric').map(lineText);
     s._l = N(s._lines.join(' '));
   }
-  SONGS.forEach((s, i) => IX[s.id] = i);
+  SONGS = list; IX = {}; SONGS.forEach((s, i) => IX[s.id] = i);
+}
+/* Schnittstelle für die Website-Version (Anmeldung, Supabase, Session-Modus) */
+window.SONGBOOK_APP = {
+  get songs() { return SONGS; }, get lists() { return LISTS; }, get state() { return S; }, get current() { return SONGS[S.idx]; },
+  setLists(x) { if (x && Array.isArray(x.order) && x.items) { LISTS = x; if (!LISTS.items.Favoriten) { LISTS.items.Favoriten = []; LISTS.order.unshift('Favoriten'); } saveL(true); if (SONGS.length) render(); } },
+  setTrAll(x) { S.tr = x && typeof x === 'object' ? x : {}; save(); if (SONGS.length) render(); },
+  replaceSongs(list, keepId) { const id = keepId || (SONGS[S.idx] || {}).id; prep(list); const k = SONGS.findIndex(s => s.id === id); S.idx = k >= 0 ? k : 0; if (SONGS.length) render(); drawBk(); },
+  goTo(id) { const k = IX[id]; if (k === undefined) return false; S.idx = k; S.list = ''; render(); window.scrollTo({top: 0}); return true; },
+  setTrFor(id, o) { const s = SONGS[IX[id]]; if (s) { setTr(s, o); render(); } },
+  render() { SONGS.length && render(); }
+};
+(async () => {
+  let list;
+  try {
+    const prog = t => { $('view').firstElementChild && ($('view').firstElementChild.textContent = t); };
+    if (window.SONGBOOK_SOURCE) list = await window.SONGBOOK_SOURCE.load(prog);
+    else {
+      const res = await fetch('songs.json');
+      const total = +res.headers.get('Content-Length') || 0;
+      const rd = res.body.getReader(); const parts = []; let got = 0;
+      for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length;
+        prog(`Lieder werden geladen … ${Math.round(got/1024)} KB` + (total ? ` von ${Math.round(total/1024)} KB` : '')); }
+      list = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+    }
+  } catch (e) { $('view').innerHTML = '<p>' + esc((e && e.userMessage) || 'Die Lieder konnten nicht geladen werden. Bitte Seite neu laden.') + '</p>'; return; }
+  if (!list || !list.length) { $('view').innerHTML = '<p>Keine Lieder gefunden.</p>'; return; }
+  prep(list);
   const k = SONGS.findIndex(s => s.id === S.id);
   S.idx = k >= 0 ? k : 0;
-  render(); drawBk();
+  render(); drawBk(); HK().ready?.();
 })();
 }
 </script>
