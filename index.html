@@ -42,7 +42,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 #info{padding:6px 14px 0;color:var(--mute);font-size:14px;min-height:22px}
 #info b{color:var(--ink)}
 #info .tags{font-size:13px}#info a{color:inherit}
-#tagedit{margin:4px 0 0 4px;min-height:32px;font-size:13px;padding:0 10px}
+#tagedit,#songedit{margin:4px 0 0 4px;min-height:32px;font-size:13px;padding:0 10px}
 #info .warn{color:var(--accent)}
 #info details{margin-top:2px}#info summary{cursor:pointer;color:var(--accent)}#info ul{margin:4px 0 6px;padding-left:20px}
 .sq{width:44px;padding:0}
@@ -222,6 +222,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 <script src="supabase.js"></script>
 <script src="qrcode.js"></script>
 <script src="cloud.js"></script>
+<script src="editor.js"></script>
 <script>
 var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
@@ -502,10 +503,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       lp >= 0 ? `Liste „${esc(S.list)}“ ${lp + 1} / ${ids.length}` : `${S.idx + 1} / ${SONGS.length}`
     ].filter(Boolean);
     const tags = [s.mood.map((m) => MOOD[m]).join(", "), s.occ.map((o) => OCC[o]).join(", "), GENRE[s.genre], yearTxt(s) ? "Erscheinungsjahr " + yearTxt(s) : "", LANG[s.lang], s.x ? "nicht jugendfrei" : ""].filter(Boolean);
-    let ih = bits.join(" · ") + `<div class="tags">${tags.join(" · ")}${s.src ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">Quelle</a>` : ""}${s.unsure ? ' · <span class="warn">Einordnung unsicher</span>' : ""}${HK().editTags ? ' <button id="tagedit" class="chip">Kategorien ändern</button>' : ""}</div>`;
+    let ih = bits.join(" · ") + `<div class="tags">${tags.join(" · ")}${s.src ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">Quelle</a>` : ""}${s.unsure ? ' · <span class="warn">Einordnung unsicher</span>' : ""}${HK().editTags ? ' <button id="tagedit" class="chip">Kategorien ändern</button>' : ""}${HK().editSong ? ' <button id="songedit" class="chip">Lied bearbeiten</button>' : ""}</div>`;
     if (s.issues.length) ih += `<details><summary>${s.issues.length} Hinweis${s.issues.length > 1 ? "e" : ""} zur Word-Datei</summary><ul>${s.issues.map((i) => `<li>${esc(i.m)}</li>`).join("")}</ul></details>`;
     $("info").innerHTML = ih;
     if ($("tagedit")) $("tagedit").onclick = () => HK().editTags(s0);
+    if ($("songedit")) $("songedit").onclick = () => HK().editSong(s0);
     if ($("nocapo")) $("nocapo").onclick = () => {
       const o = __spreadValues({}, trOf(s0));
       o.nc = !o.nc;
@@ -1313,6 +1315,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       SONGS.length && render2();
     },
     labels: { MOOD, OCC, GENRE, DIFF },
+    tools: { CHORD_OK, NOTES, NIDX, parseChord: parseChord2, diffOf: diffOf2, renderOrig: (s) => renderOrig2(s), keyName: (i, m) => m ? NOTES[i].toLowerCase() + "-Moll" : NOTES[i] + "-Dur" },
     autoDiff(id) {
       const s = SONGS[IX[id]];
       return s ? diffOf2(s.lines).diff : 1;

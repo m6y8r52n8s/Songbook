@@ -643,6 +643,7 @@ body.guest #pick{pointer-events:none}
     };
     box.append(el("div", { className: "row" }, el("span", { className: "hint", style: "flex:1", textContent: `Angemeldet als ${PERSON}. Listen und Favoriten werden auf all deinen Geräten abgeglichen.` }), b));
   }
+  window.SONGBOOK_CLOUD = { sb, el, note, dialog, idb, isMember: () => MODE === "member", person: () => PERSON };
   window.SONGBOOK_SOURCE = {
     async load(prog) {
       if (sessionCode) {
@@ -675,6 +676,7 @@ body.guest #pick{pointer-events:none}
       memberUI();
       logoutUI();
       sync.pull();
+      window.SONGBOOK_EDITOR && window.SONGBOOK_EDITOR.init();
       if (sessionCode) followStart(sessionCode);
       document.addEventListener("visibilitychange", async () => {
         if (document.visibilityState !== "visible" || !navigator.onLine) return;
