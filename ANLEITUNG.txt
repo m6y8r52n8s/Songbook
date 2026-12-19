@@ -1,17 +1,9 @@
-Songbook – Umzug auf songbook.de-lange.de (GitHub Pages)
+Songbook – Dateien für songbook.de-lange.de (GitHub Pages)
 
-1. GitHub: neues Repository "songbook" anlegen (öffentlich, wie bei der Babyzeichen-App).
-2. "Add file" → "Upload files": den kompletten INHALT dieses Ordners hineinziehen
-   (index.html, songs.json, sw.js, manifest.webmanifest, CNAME und die Ordner fonts und icons).
-   Diese ANLEITUNG.txt muss nicht mit hoch. → "Commit changes".
-3. Settings → Pages → Source "Deploy from a branch", Branch "main", Ordner "/ (root)" → Save.
-   Das Feld "Custom domain" ist durch die Datei CNAME schon mit songbook.de-lange.de gefüllt.
-4. Strato → Domains → songbook.de-lange.de → DNS-Einstellungen → CNAME-Eintrag:
-       Ziel:  <dein-github-name>.github.io
-   (Falls Strato das verlangt: vorher den A-Eintrag bzw. die Weiterleitung der Subdomain entfernen.)
-5. Nach etwa 10–30 Minuten in GitHub → Settings → Pages "Enforce HTTPS" anhaken.
-6. iPhone/iPad: https://songbook.de-lange.de in Safari öffnen → Teilen → "Zum Home-Bildschirm".
-   Beim ersten Öffnen mit Netz werden alle Lieder auf dem Gerät gespeichert, danach geht es auch offline.
+Alle Dateien liegen in EINEM Ordner, ohne Unterordner.
+Hochladen: Repository → "Add file" → "Upload files" → alle Dateien außer dieser ANLEITUNG.txt
+hineinziehen → "Commit changes". Gleichnamige Dateien werden dabei ersetzt.
 
-Updates: Neue Versionen bekommst du als Zip; einfach die Dateien im Repository erneut
-hochladen (gleiche Namen werden ersetzt).
+Strato: Subdomain songbook.de-lange.de → DNS → CNAME auf <dein-github-name>.github.io
+GitHub: Settings → Pages → Custom domain songbook.de-lange.de, später "Enforce HTTPS".
+iPhone/iPad: Seite in Safari öffnen → Teilen → "Zum Home-Bildschirm".
