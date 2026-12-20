@@ -387,7 +387,12 @@
       if (k.sounds) s.sounds = k.sounds;
       else delete s.sounds;
     }
-    if (prev) s.issues = (prev.issues || []).filter((i) => i.k !== "tabs");
+    s.issues = (prev ? prev.issues || [] : []).filter((i) => !["tabs", "titel", "struktur", "akkord"].includes(i.k));
+    const unk = /* @__PURE__ */ new Set();
+    for (const L of lines) if (L.t === "chord") {
+      for (const tok of tokensOf(lineText(L))) if (normToken(tok.t) === null) unk.add(tok.t);
+    }
+    if (unk.size) s.issues.push({ k: "akkord", m: `Akkord-Schreibweise: unbekannt (${[...unk].slice(0, 3).join(", ")})` });
     return s;
   }
   const cleanSong = (s) => {

@@ -279,14 +279,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const lyrSz = (lyricL.r.find((x) => x[0].trim()) || [0, {}])[1].sz || base;
     const anchors = /* @__PURE__ */ new Map();
     const get = (col) => anchors.get(col) || (anchors.set(col, {}), anchors.get(col));
+    const cch = chars(chordL.r);
     for (const m of lineText(chordL).matchAll(/\S+/g)) {
       const tok = m[0];
       let h = 0;
+      const hl = cch.slice(m.index, m.index + tok.length).some((c) => c[1] && c[1].hl);
       while (h < tok.length - 1 && "(-|–".includes(tok[h])) h++;
       if (!/[A-Ha-h]/.test(tok)) h = 0;
       const a = get(m.index + h);
       a.chord = tok;
       a.hang = h;
+      a.hl = hl;
     }
     for (const B of bgLs) {
       const bsz = (B.r.find((x) => x[0].trim()) || [0, {}])[1].sz || base;
@@ -326,6 +329,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (prev && prev.text.length && /\s/.test(prev.text[prev.text.length - 1][0])) flush();
       let ch = "";
       if (p.chord) ch = p.hang ? `<span class="h">${esc(p.chord.slice(0, p.hang))}</span>${esc(p.chord.slice(p.hang))}` : esc(p.chord);
+      if (p.chord && p.hl) ch = `<span class="hl">${ch}</span>`;
       grp += `<span class="p${p.bg ? " hasbg" : ""}"><span class="c">${ch}</span><span class="x">${charsHTML2(p.text, base) || ""}</span>${p.bg ? `<span class="bgx">${esc(p.bg)}</span>` : ""}</span>`;
     });
     flush();
