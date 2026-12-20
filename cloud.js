@@ -291,6 +291,9 @@ body.guest #pick{pointer-events:none}
   };
   addEventListener("online", () => sync.dirty && sync.push());
   const S2 = { role: "", code: "", ch: null, lastKey: "", poll: null, queue: [] };
+  window.addEventListener("unhandledrejection", (e) => {
+    if (S2.role || sessionCode) note("Session-Fehler: " + (e.reason && e.reason.message || e.reason));
+  });
   const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
   const joinLink = (code) => `${location.origin}${location.pathname}?s=${code}`;
   function channel(code, handlers) {
@@ -308,11 +311,15 @@ body.guest #pick{pointer-events:none}
     }
     Object.assign(S2, { role: "host", code, lastKey: "" });
     ls.set("songbook-session", { role: "host", code });
-    S2.ch = channel(code, { suggest: () => loadQueue(), hello: () => hostPush(true) });
+    try {
+      S2.ch = channel(code, { suggest: () => loadQueue(), hello: () => hostPush(true) });
+    } catch (e) {
+      S2.ch = null;
+    }
     S2.poll = setInterval(() => {
       loadQueue();
       hostPush(true);
-    }, 2e4);
+    }, 15e3);
     hostPush(true);
     loadQueue();
     drawSess();
@@ -327,7 +334,10 @@ body.guest #pick{pointer-events:none}
     if (!force && key === S2.lastKey) return;
     S2.lastKey = key;
     await sb.from("sb_sessions").update({ song_id: cur.id, transpose: shift, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("code", S2.code);
-    S2.ch && S2.ch.send({ type: "broadcast", event: "song", payload: { song_id: cur.id, transpose: shift } });
+    try {
+      S2.ch && S2.ch.send({ type: "broadcast", event: "song", payload: { song_id: cur.id, transpose: shift } });
+    } catch (e) {
+    }
   }
   async function loadQueue() {
     if (S2.role !== "host") return;
@@ -362,10 +372,31 @@ body.guest #pick{pointer-events:none}
     }
     Object.assign(S2, { role: "follow", code });
     ls.set("songbook-session", { role: "follow", code });
-    S2.ch = channel(code, { song: (p) => p.song_id && APP().goTo(p.song_id), end: () => {
-      note("Die Session wurde beendet.");
-      sessEnd();
-    } });
+    let last = data.song_id;
+    const follow = (id) => {
+      if (id && id !== last) {
+        last = id;
+        APP().goTo(id);
+      }
+    };
+    try {
+      S2.ch = channel(code, { song: (p) => follow(p.song_id), end: () => {
+        note("Die Session wurde beendet.");
+        sessEnd();
+      } });
+    } catch (e) {
+      S2.ch = null;
+    }
+    S2.poll = setInterval(async () => {
+      if (S2.role !== "follow" || document.visibilityState === "hidden") return;
+      const { data: d } = await sb.from("sb_sessions").select("song_id,active").eq("code", code).maybeSingle();
+      if (!d || !d.active) {
+        note("Die Session wurde beendet.");
+        sessEnd();
+        return;
+      }
+      follow(d.song_id);
+    }, 5e3);
     if (data.song_id) APP().goTo(data.song_id);
     drawSess();
     sess.hide();
@@ -555,9 +586,19 @@ body.guest #pick{pointer-events:none}
       }
       if (v && (v.song.id !== (APP().current || {}).id || (APP().state.tr[v.song.id] || { n: 0 }).n !== v.tr)) applyGuest(v);
     };
-    const ch = channel(sessionCode.toUpperCase(), { song: refresh, end: () => note("Die Session wurde beendet. Danke fürs Mitsingen!") });
-    setTimeout(() => ch.send({ type: "broadcast", event: "hello", payload: {} }), 1500);
-    setInterval(() => refresh(), 8e3);
+    let ch = { send() {
+    } };
+    try {
+      ch = channel(sessionCode.toUpperCase(), { song: refresh, end: () => note("Die Session wurde beendet. Danke fürs Mitsingen!") });
+    } catch (e) {
+    }
+    setTimeout(() => {
+      try {
+        ch.send({ type: "broadcast", event: "hello", payload: {} });
+      } catch (e) {
+      }
+    }, 1500);
+    setInterval(() => document.visibilityState !== "hidden" && refresh(), 5e3);
     document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && refresh());
   }
   let tagDlg;

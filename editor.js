@@ -365,7 +365,7 @@
         artist: f.artist,
         song: f.song,
         lines,
-        base: baseOf(lines),
+        base: prev && prev.base ? Math.min(prev.base, baseOf(lines)) : baseOf(lines),
         capo,
         barre: dd.barre,
         special: dd.special,
@@ -469,7 +469,7 @@
           }
         });
         unk.forEach((t) => warn(`Sieht nach Akkorden aus, wurde aber als Text erkannt: „${t.slice(0, 40)}“ – evtl. „Von Webseite umwandeln“ tippen oder Schreibweise prüfen.`));
-        if (built.base < 12) hints.append(el("li", { textContent: `Schrift wird ${String(built.base).replace(".", ",")} pt, damit alles auf eine Seite passt.` }));
+        if (built.base < 12 && (!song || built.base !== song.base)) hints.append(el("li", { textContent: `Schrift wird ${String(built.base).replace(".", ",")} pt, damit alles auf eine Seite passt.` }));
         hints.append(el("li", { textContent: `Tonart ${built.key || "–"} · ${APP().labels.DIFF[built.diffManual || built.diff] || ""}${built.capo ? ` · Capo ${built.capo}` : ""}${!song ? ` · Sprache ${built.lang}` : ""}` }));
         prev.innerHTML = T().renderOrig(built);
       }

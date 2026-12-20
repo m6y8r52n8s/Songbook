@@ -1050,4 +1050,5 @@ return index;
 
 })));
 
+[Element.prototype,Document.prototype,DocumentFragment.prototype].forEach(function(p){if(!p.replaceChildren)p.replaceChildren=function(){while(this.lastChild)this.removeChild(this.lastChild);this.append.apply(this,arguments)}});
 if(window.Blob&&!Blob.prototype.arrayBuffer){Blob.prototype.arrayBuffer=function(){var b=this;return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsArrayBuffer(b)})}}
