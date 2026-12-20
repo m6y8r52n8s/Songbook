@@ -1248,7 +1248,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (e.key === "Escape") closePicker2();
       return;
     }
-    if (e.target.tagName === "INPUT") return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+    if (document.querySelector(".sbdlg:not([hidden])")) return;
     if (e.key === "ArrowRight") go(1);
     else if (e.key === "ArrowLeft") go(-1);
     else if (e.key === " ") {

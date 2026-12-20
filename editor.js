@@ -3,7 +3,7 @@
   const C = () => window.SONGBOOK_CLOUD;
   const T = () => APP().tools;
   const VOWELS = "aeiouyäöüAEIOUYÄÖÜáéíóúàèìòùâêîôûÁÉÍÓÚ";
-  const LABELS = "Intro|Outro|Verse|Strophe|Pre-?chorus|Prechorus|Post-?chorus|Chorus|Refrain|Bridge|Interlude|Zwischenspiel|Solo|Instrumental|Coda|Ende|Hook|Break";
+  const LABELS = "Intro|Outro|Vorspiel|Nachspiel|Verse|Strophe|Pre-?chorus|Prechorus|Vorrefrain|Post-?chorus|Chorus|Refrain|Bridge|Brücke|Interlude|Zwischenspiel|Solo|Instrumental|Coda|Ende|Hook|Break";
   const LABEL_RE = new RegExp(`^(\\s*)(\\d+x\\s+)?((?:${LABELS})\\s?\\d*'*)(:?)(.*)$`, "i");
   const TAB_RE = /^\s*[eEhHbBgGdDaA]?\s*[:|]?\s*\|?[-0-9hpbrx/\\~|. ]{6,}\|?\s*$/;
   const detab = (t) => {
@@ -146,25 +146,29 @@
     const secName = (raw) => {
       let s = raw.trim().replace(/[:\]\[]/g, "").trim();
       const num = (s.match(/\d+/) || [""])[0];
-      const k = s.toLowerCase().replace(/\s*\d+.*$/, "").replace(/[^a-z-]/g, "");
+      const k = s.toLowerCase().replace(/\s*\d+.*$/, "").replace(/[^a-zü-]/g, "");
       const map = {
         verse: de ? "Strophe" : "Verse",
         strophe: "Strophe",
         chorus: de ? "Refrain" : "Chorus",
         refrain: "Refrain",
-        "pre-chorus": "Prechorus",
-        prechorus: "Prechorus",
+        "pre-chorus": de ? "Vorrefrain" : "Prechorus",
+        prechorus: de ? "Vorrefrain" : "Prechorus",
+        vorrefrain: "Vorrefrain",
         "post-chorus": "Postchorus",
         postchorus: "Postchorus",
-        intro: "Intro",
-        outro: "Outro",
-        bridge: "Bridge",
-        interlude: "Interlude",
-        instrumental: "Interlude",
+        intro: de ? "Vorspiel" : "Intro",
+        outro: de ? "Nachspiel" : "Outro",
+        vorspiel: "Vorspiel",
+        nachspiel: "Nachspiel",
+        bridge: de ? "Brücke" : "Bridge",
+        "brücke": "Brücke",
+        interlude: de ? "Zwischenspiel" : "Interlude",
+        instrumental: de ? "Zwischenspiel" : "Interlude",
         solo: "Solo",
         hook: de ? "Refrain" : "Chorus",
-        break: "Interlude",
-        zwischenspiel: "Interlude"
+        break: de ? "Zwischenspiel" : "Interlude",
+        zwischenspiel: de ? "Zwischenspiel" : "Interlude"
       };
       return map[k] ? map[k] + num : null;
     };
@@ -184,7 +188,7 @@
           continue;
         }
       }
-      if (m = /^\s*(verse|strophe|chorus|refrain|pre-?chorus|intro|outro|bridge|interlude|instrumental|solo)\s*(\d*)\s*:?\s*$/i.exec(l)) {
+      if (m = /^\s*(verse|strophe|chorus|refrain|pre-?chorus|vorrefrain|intro|outro|vorspiel|nachspiel|bridge|brücke|interlude|zwischenspiel|instrumental|solo)\s*(\d*)\s*:?\s*$/i.exec(l)) {
         const n = secName(m[1] + m[2]);
         if (n) {
           out.push(n + ":");
@@ -204,7 +208,7 @@
       out.push(l);
     }
     for (let i = 0; i < out.length - 1; i++) {
-      if (/^(Intro|Outro|Interlude|Solo)\d*:$/.test(out[i]) && isChordLine(out[i + 1]) && (i + 2 >= out.length || !out[i + 2].trim() || LABEL_RE.test(out[i + 2]))) {
+      if (/^(Intro|Outro|Vorspiel|Nachspiel|Interlude|Zwischenspiel|Solo)\d*:$/.test(out[i]) && isChordLine(out[i + 1]) && (i + 2 >= out.length || !out[i + 2].trim() || LABEL_RE.test(out[i + 2]))) {
         out[i] += " |" + tokensOf(out[i + 1]).map((x) => x.t).join(" ") + "|";
         out.splice(i + 1, 1);
       }
