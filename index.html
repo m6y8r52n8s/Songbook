@@ -36,6 +36,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 #bar{background:var(--bar);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #bar .grp{display:flex;gap:4px;align-items:center}
 #pick{flex:1 1 220px;max-width:460px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .grp{flex-wrap:wrap}#bar .grp>button:not(#pick){flex-shrink:0}#pick{min-width:140px}
+@media(max-width:480px){#rnd,#lists,#sess{padding:0 9px}#bar .grp{gap:3px}}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:var(--btn)}
 .seg button[aria-pressed=true]{background:var(--on);color:var(--onink);font-weight:700}
@@ -53,11 +55,12 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 #speedv{min-width:3ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
 </style>
 <div id="bar">
-  <div class="grp" style="flex:1 1 300px">
+  <div class="grp" style="flex:1 1 600px">
     <button id="prev" class="sq" aria-label="Vorheriges Lied">‹</button>
     <button id="pick" aria-haspopup="dialog">Lieder werden geladen …</button>
     <button id="next" class="sq" aria-label="Nächstes Lied">›</button>
     <button id="fav" class="sq" aria-pressed="false" aria-label="Zu Favoriten hinzufügen">☆</button>
+    <button id="rnd" aria-label="Zufälliges Lied (beachtet die gewählten Filter)">Zufall</button>
     <button id="lists" aria-haspopup="dialog">Listen</button>
   </div>
   <div class="seg" role="group" aria-label="Variante">
@@ -609,6 +612,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     saveL();
     $("lnew").value = "";
     drawLDlg2();
+  }, randomSong2 = function() {
+    let f = filtered2();
+    if (f.length > 1) f = f.filter((x) => x.k !== S.idx);
+    if (f.length) show(f[Math.floor(Math.random() * f.length)].k);
   }, tick2 = function(t) {
     if (!playing) return;
     const dt = last ? (t - last) / 1e3 : 0;
@@ -704,7 +711,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     IX = {};
     SONGS.forEach((s, i) => IX[s.id] = i);
   };
-  var runHTML = runHTML2, charsHTML = charsHTML2, renderOrig = renderOrig2, fitOrig = fitOrig2, pairHTML = pairHTML2, renderFlow = renderFlow2, fitTabs = fitTabs2, shiftNote = shiftNote2, trLine = trLine2, stripCapo = stripCapo2, setTr = setTr2, parseChord = parseChord2, diffOf = diffOf2, toggleIn = toggleIn2, render = render2, drawFilters = drawFilters2, filtered = filtered2, drawList = drawList2, openPicker = openPicker2, closePicker = closePicker2, drawLRow = drawLRow2, renameList = renameList2, drawLDlg = drawLDlg2, addList = addList2, tick = tick2, runXml = runXml2, docXml = docXml2, bkChanges = bkChanges2, drawBk = drawBk2, start = start2, stop = stop2, setSpeed = setSpeed2, prep = prep2;
+  var runHTML = runHTML2, charsHTML = charsHTML2, renderOrig = renderOrig2, fitOrig = fitOrig2, pairHTML = pairHTML2, renderFlow = renderFlow2, fitTabs = fitTabs2, shiftNote = shiftNote2, trLine = trLine2, stripCapo = stripCapo2, setTr = setTr2, parseChord = parseChord2, diffOf = diffOf2, toggleIn = toggleIn2, render = render2, drawFilters = drawFilters2, filtered = filtered2, drawList = drawList2, openPicker = openPicker2, closePicker = closePicker2, drawLRow = drawLRow2, renameList = renameList2, drawLDlg = drawLDlg2, addList = addList2, randomSong = randomSong2, tick = tick2, runXml = runXml2, docXml = docXml2, bkChanges = bkChanges2, drawBk = drawBk2, start = start2, stop = stop2, setSpeed = setSpeed2, prep = prep2;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let SONGS = [];
@@ -723,7 +730,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   if (!S.tr || typeof S.tr !== "object") S.tr = {};
   if (!S.size) S.size = Math.round(Math.min(22, Math.max(17, innerWidth / 42)));
   const cls = (f) => [f.b && "b", f.i && "i", f.u && "u", f.hl && "hl"].filter(Boolean).join(" ");
-  const runsHTML = (r, base) => r.map(([t, f]) => runHTML2(t, f, base)).join("");
+  const trimEnd = (r) => {
+    const o = r.map((x) => [x[0], x[1]]);
+    while (o.length > 1 && !o[o.length - 1][0].trim()) o.pop();
+    if (o.length && o[o.length - 1][0].trim()) o[o.length - 1][0] = o[o.length - 1][0].replace(/\s+$/, "");
+    return o;
+  };
+  const runsHTML = (r, base) => trimEnd(r).map(([t, f]) => runHTML2(t, f, base)).join("");
   const lineText = (L) => L.r.map((x) => x[0]).join("");
   const chars = (r) => {
     const a = [];
@@ -988,10 +1001,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     render2();
   };
   drawFilters2();
-  $("rand").onclick = () => {
-    const f = filtered2();
-    if (f.length) show(f[Math.floor(Math.random() * f.length)].k);
-  };
+  $("rand").onclick = randomSong2;
+  $("rnd").onclick = randomSong2;
   $("prev").onclick = () => go(-1);
   $("next").onclick = () => go(1);
   $("v2").onclick = () => {

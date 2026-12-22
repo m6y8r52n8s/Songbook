@@ -6,11 +6,12 @@
   const LABELS = "Intro|Outro|Vorspiel|Nachspiel|Verse|Strophe|Pre-?chorus|Prechorus|Vorrefrain|Post-?chorus|Chorus|Refrain|Bridge|Brücke|Interlude|Zwischenspiel|Solo|Instrumental|Coda|Ende|Hook|Break";
   const LABEL_RE = new RegExp(`^(\\s*)(\\d+x\\s+)?((?:${LABELS})\\s?\\d*'*)(:?)(.*)$`, "i");
   const TAB_RE = /^\s*[eEhHbBgGdDaA]?\s*[:|]?\s*\|?[-0-9hpbrx/\\~|. ]{6,}\|?\s*$/;
-  const detab = (t) => {
+  const detabRaw = (t) => {
     let o = "";
     for (const c of t) o += c === "	" ? " ".repeat(8 - o.length % 8) : c;
-    return o.replace(/\u00a0/g, " ").replace(/\s+$/, "");
+    return o;
   };
+  const detab = (t) => detabRaw(t).replace(/\u00a0/g, " ").replace(/\s+$/, "");
   const FLAT = { Cb: "H", Db: "C#", Eb: "D#", Fb: "E", Gb: "F#", Ab: "G#", Bb: "A#", "E#": "F", "B#": "C", "H#": "C" };
   function normNote(n) {
     n = n[0].toUpperCase() + n.slice(1);
@@ -272,8 +273,9 @@
   }
   const lineText = (L) => L.r.map((r) => r[0]).join("");
   function textToLines(text, old) {
-    const rows = text.replace(/\r/g, "").split("\n").map(detab);
-    while (rows.length && !rows[rows.length - 1].trim()) rows.pop();
+    const raw = text.replace(/\r/g, "").split("\n").map(detabRaw);
+    while (raw.length && !raw[raw.length - 1].trim()) raw.pop();
+    const rows = raw.map((t) => t.replace(/\u00a0/g, " ").replace(/\s+$/, ""));
     const A = old.map((l) => lineText(l).replace(/\u00a0/g, " ").replace(/\s+$/, "")), n = A.length, m = rows.length;
     const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
     for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = A[i] === rows[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
@@ -286,7 +288,14 @@
       } else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
       else j++;
     }
-    return rows.map((t, j) => keep.has(j) ? JSON.parse(JSON.stringify(keep.get(j))) : classifyNew(t));
+    const trimEnd = (L) => {
+      const o = JSON.parse(JSON.stringify(L));
+      while (o.r.length && !o.r[o.r.length - 1][0].trim()) o.r.pop();
+      if (o.r.length) o.r[o.r.length - 1][0] = o.r[o.r.length - 1][0].replace(/\s+$/, "");
+      if (!o.r.length && o.t !== "empty") return { t: "empty", r: [] };
+      return o;
+    };
+    return rows.map((t, j) => keep.has(j) ? raw[j] === lineText(keep.get(j)) ? JSON.parse(JSON.stringify(keep.get(j))) : trimEnd(keep.get(j)) : classifyNew(t));
   }
   function chordsOf(lines) {
     const chs = [];

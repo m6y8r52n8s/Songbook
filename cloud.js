@@ -55,7 +55,7 @@
 #sess.live{border-color:var(--accent);color:var(--accent);font-weight:700}
 #sbnote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:25;background:var(--on);color:var(--onink);padding:10px 16px;border-radius:12px;font-weight:600;max-width:90vw;box-shadow:0 2px 10px #0004}
 #sbnote[hidden]{display:none}
-body.guest #prev,body.guest #next,body.guest #fav,body.guest #lists,body.guest #sess{display:none}
+body.guest #prev,body.guest #next,body.guest #fav,body.guest #lists,body.guest #sess,body.guest #rnd{display:none}
 body.guest #pick{pointer-events:none}
 #guestbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%}
 #guestbar b{flex:1;font-size:14px;color:var(--mute)}
@@ -290,6 +290,59 @@ body.guest #pick{pointer-events:none}
     }
   };
   addEventListener("online", () => sync.dirty && sync.push());
+  const awake = {
+    on: false,
+    lock: null,
+    vid: null,
+    async start() {
+      this.on = true;
+      try {
+        if (navigator.wakeLock && !this.lock) {
+          this.lock = await navigator.wakeLock.request("screen");
+          this.lock.addEventListener("release", () => {
+            this.lock = null;
+          });
+          return;
+        }
+      } catch (e) {
+      }
+      if (this.lock) return;
+      if (!this.vid) {
+        this.vid = el("video", { src: "wake.mp4", muted: true, loop: true, playsInline: true });
+        this.vid.setAttribute("muted", "");
+        this.vid.setAttribute("playsinline", "");
+        this.vid.setAttribute("aria-hidden", "true");
+        this.vid.style.cssText = "position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;pointer-events:none;z-index:-1";
+        document.body.append(this.vid);
+      }
+      const p = this.vid.play();
+      if (p && p.catch) p.catch(() => {
+        const go = () => {
+          if (this.on) this.vid.play().catch(() => {
+          });
+        };
+        document.addEventListener("touchend", go, { once: true });
+        document.addEventListener("click", go, { once: true });
+      });
+    },
+    stop() {
+      this.on = false;
+      try {
+        this.lock && this.lock.release();
+      } catch (e) {
+      }
+      this.lock = null;
+      if (this.vid) {
+        this.vid.pause();
+      }
+    }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && awake.on) {
+      awake.lock = null;
+      awake.start();
+    }
+  });
   const S2 = { role: "", code: "", ch: null, lastKey: "", poll: null, queue: [] };
   window.addEventListener("unhandledrejection", (e) => {
     if (S2.role || sessionCode) note("Session-Fehler: " + (e.reason && e.reason.message || e.reason));
@@ -323,6 +376,7 @@ body.guest #pick{pointer-events:none}
     hostPush(true);
     loadQueue();
     drawSess();
+    awake.start();
   }
   async function hostPush(force) {
     if (S2.role !== "host") return;
@@ -361,6 +415,7 @@ body.guest #pick{pointer-events:none}
     Object.assign(S2, { role: "", code: "", ch: null, queue: [] });
     ls.set("songbook-session", null);
     drawSess();
+    awake.stop();
   }
   async function followStart(code) {
     code = code.trim().toUpperCase();
@@ -400,6 +455,7 @@ body.guest #pick{pointer-events:none}
     if (data.song_id) APP().goTo(data.song_id);
     drawSess();
     sess.hide();
+    awake.start();
   }
   let sess;
   function drawSess() {
@@ -508,6 +564,7 @@ body.guest #pick{pointer-events:none}
         hostPush(true);
         loadQueue();
         drawSess();
+        awake.start();
       } else followStart(old.code);
     })();
   }
@@ -599,6 +656,7 @@ body.guest #pick{pointer-events:none}
       }
     }, 1500);
     setInterval(() => document.visibilityState !== "hidden" && refresh(), 5e3);
+    awake.start();
     document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && refresh());
   }
   let tagDlg;
