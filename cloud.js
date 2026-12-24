@@ -34,7 +34,7 @@
   document.head.append(el("style", { textContent: `
 .sbdlg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#0005;display:flex;align-items:flex-end;justify-content:center}
 .sbdlg[hidden]{display:none}
-.sbdlg .sheet{background:var(--bg);color:var(--ink);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:88vh;overflow-y:auto}
+.sbdlg .sheet{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);color:var(--ink);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:88vh;overflow-y:auto}
 .sbdlg .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sbdlg h2{font-size:20px;margin:0;flex:1}
 .sbdlg input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);flex:1 1 180px}
@@ -429,10 +429,18 @@ body.guest #pick{pointer-events:none}
     ls.set("songbook-session", { role: "follow", code });
     let last = data.song_id;
     const follow = (id) => {
-      if (id && id !== last) {
-        last = id;
-        APP().goTo(id);
+      if (!id || id === last) return;
+      if (window.SONGBOOK_ISLOCKED && window.SONGBOOK_ISLOCKED()) {
+        S2.pending = id;
+        return;
       }
+      last = id;
+      APP().goTo(id);
+    };
+    S2.applyPending = () => {
+      const id = S2.pending;
+      S2.pending = null;
+      if (id) follow(id);
     };
     try {
       S2.ch = channel(code, { song: (p) => follow(p.song_id), end: () => {
@@ -756,6 +764,9 @@ body.guest #pick{pointer-events:none}
     }
   };
   window.SONGBOOK_HOOKS = {
+    unlocked() {
+      S2.applyPending && S2.applyPending();
+    },
     lists() {
       if (MODE === "member") sync.mark();
     },

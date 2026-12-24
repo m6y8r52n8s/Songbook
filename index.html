@@ -132,7 +132,9 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 .chip{min-height:36px;padding:0 12px;border-radius:18px;font-size:15px}
 .chip[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:700}
 #ftog[aria-expanded=true],#ftog.act{background:var(--on);color:var(--onink);font-weight:700}
-#list{flex:1;overflow-y:auto;padding:4px 0 40px;margin:0;list-style:none}
+#list{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 0 40px;margin:0;list-style:none}
+#fbox{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.locked{position:fixed;left:0;right:0;overflow:hidden}
 #list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:8px 14px;min-height:52px}
 #list button[aria-current=true]{background:var(--bar)}
 #list .t{font-weight:700}
@@ -616,14 +618,24 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     let f = filtered2();
     if (f.length > 1) f = f.filter((x) => x.k !== S.idx);
     if (f.length) show(f[Math.floor(Math.random() * f.length)].k);
+  }, textBottom2 = function() {
+    const r = document.createRange();
+    r.selectNodeContents($("view"));
+    const rects = r.getClientRects();
+    let b = -Infinity;
+    for (const x of rects) if (x.height && x.width > 1) b = Math.max(b, x.bottom);
+    return b === -Infinity ? r.getBoundingClientRect().bottom : b;
   }, tick2 = function(t) {
     if (!playing) return;
     const dt = last ? (t - last) / 1e3 : 0;
     last = t;
     acc += dt * S.speed * 8;
-    const px = Math.floor(acc);
+    let px = Math.floor(acc);
+    const rest = textBottom2() - stopLine();
+    if (rest <= 0) return stop2();
     if (px) {
       acc -= px;
+      px = Math.min(px, Math.ceil(rest));
       scrollBy(0, px);
     }
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) return stop2();
@@ -701,6 +713,21 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("ffast").setAttribute("aria-label", `Schneller scrollen (Tempo ${S.speed})`);
     $("fslow").disabled = S.speed <= 1;
     $("ffast").disabled = S.speed >= 15;
+  }, syncLock2 = function() {
+    var _a, _b;
+    const open = !$("picker").hidden || [...document.querySelectorAll("[role=dialog]")].some((d) => !d.hidden && d.id !== "picker" && getComputedStyle(d).display !== "none");
+    const b = document.body;
+    if (open && !b.classList.contains("locked")) {
+      lockY = freeY;
+      b.style.top = -lockY + "px";
+      b.classList.add("locked");
+      if (playing) stop2();
+    } else if (!open && b.classList.contains("locked")) {
+      b.classList.remove("locked");
+      b.style.top = "";
+      scrollTo(0, lockY);
+      (_b = (_a = HK()).unlocked) == null ? void 0 : _b.call(_a);
+    }
   }, prep2 = function(list) {
     for (const s of list) {
       s._t = N(s.title + " " + (s.mood || []).map((m) => MOOD[m]).join(" ") + " " + (s.occ || []).map((o) => OCC[o]).join(" ") + " " + (GENRE[s.genre] || ""));
@@ -711,7 +738,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     IX = {};
     SONGS.forEach((s, i) => IX[s.id] = i);
   };
-  var runHTML = runHTML2, charsHTML = charsHTML2, renderOrig = renderOrig2, fitOrig = fitOrig2, pairHTML = pairHTML2, renderFlow = renderFlow2, fitTabs = fitTabs2, shiftNote = shiftNote2, trLine = trLine2, stripCapo = stripCapo2, setTr = setTr2, parseChord = parseChord2, diffOf = diffOf2, toggleIn = toggleIn2, render = render2, drawFilters = drawFilters2, filtered = filtered2, drawList = drawList2, openPicker = openPicker2, closePicker = closePicker2, drawLRow = drawLRow2, renameList = renameList2, drawLDlg = drawLDlg2, addList = addList2, randomSong = randomSong2, tick = tick2, runXml = runXml2, docXml = docXml2, bkChanges = bkChanges2, drawBk = drawBk2, start = start2, stop = stop2, setSpeed = setSpeed2, prep = prep2;
+  var runHTML = runHTML2, charsHTML = charsHTML2, renderOrig = renderOrig2, fitOrig = fitOrig2, pairHTML = pairHTML2, renderFlow = renderFlow2, fitTabs = fitTabs2, shiftNote = shiftNote2, trLine = trLine2, stripCapo = stripCapo2, setTr = setTr2, parseChord = parseChord2, diffOf = diffOf2, toggleIn = toggleIn2, render = render2, drawFilters = drawFilters2, filtered = filtered2, drawList = drawList2, openPicker = openPicker2, closePicker = closePicker2, drawLRow = drawLRow2, renameList = renameList2, drawLDlg = drawLDlg2, addList = addList2, randomSong = randomSong2, textBottom = textBottom2, tick = tick2, runXml = runXml2, docXml = docXml2, bkChanges = bkChanges2, drawBk = drawBk2, start = start2, stop = stop2, setSpeed = setSpeed2, syncLock = syncLock2, prep = prep2;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let SONGS = [];
@@ -1039,6 +1066,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     } catch (e) {
     }
   }
+  const stopLine = () => {
+    const g = $("fabgrp");
+    return (g ? g.getBoundingClientRect().top : innerHeight) - 12;
+  };
   const CRC = (() => {
     const t = new Uint32Array(256);
     for (let n = 0; n < 256; n++) {
@@ -1274,6 +1305,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   });
   new ResizeObserver(() => S.variant === "orig" ? fitOrig2() : fitTabs2()).observe($("view"));
   document.fonts && document.fonts.ready.then(() => SONGS.length && (S.variant === "orig" ? fitOrig2() : fitTabs2()));
+  let lockY = 0, freeY = 0;
+  addEventListener("scroll", () => {
+    if (!document.body.classList.contains("locked")) freeY = scrollY;
+  }, { passive: true });
+  new MutationObserver(syncLock2).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["hidden"], childList: true });
+  window.SONGBOOK_ISLOCKED = () => document.body.classList.contains("locked");
   window.SONGBOOK_APP = {
     get songs() {
       return SONGS;
